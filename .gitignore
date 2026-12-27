@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv.lock
+
+# local audit scratch — downloaded benchmark data (CPP g2pM / danielwei0214) + audit scripts; not packaged
+tmp/

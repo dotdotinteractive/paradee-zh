@@ -70,11 +70,34 @@ tone digits. Text is split on Chinese terminal punctuation while keeping
 closing quotes and repeated punctuation with the sentence they close. Parts
 are joined with a 300 ms silence by default.
 
-Because `pypinyin_dict` (misaki's phrase dictionary) is a static snapshot, a
-few recent compounds and polyphones are corrected by a curated override table
-in `paradee_zh/polyphone_overrides.py`, registered with jieba and pypinyin
-before phonemization. For example 空气炸锅 (air fryer) reads `zhá` (the frying
-sense) rather than `zhà` (bomb). Add entries there to fix more words.
+`pypinyin_dict` (misaki's phrase dictionary) is a static snapshot that
+overwrites pypinyin's smaller built-in dict — sometimes clobbering correct
+entries (分散, 舍得, 赢得, 石磨, 尽可能, 当天 …) and missing recent compounds
+(空气炸锅). A curated two-layer table in `paradee_zh/polyphone_overrides.py`
+corrects the frontend; it was validated against the CPP polyphone benchmark
+(kakaobrain/g2pM test set, 10,254 sentences):
+
+- `POLYPHONE_OVERRIDES` — word → per-character readings, registered with
+  jieba (pins segmentation) and pypinyin (phrase dict beats single-char
+  defaults). Restores entries `large_pinyin` broke, adds missing common
+  words, and fixes tokens jieba keeps whole but pypinyin re-splits
+  (局部地区 → `dì qū`, not `de qū`). Example: 空气炸锅 reads `zhá` (frying)
+  rather than `zhà` (bomb). The table also pins words the benchmark
+  surfaced that no dictionary covers (purpose-为: 为纪念/为保证…; pour-倒:
+  倒入/倒出…; 差 measurement: 年龄差/身高差…).
+- `SOLO_OVERRIDES` — pins single-char fallback priorities so open classes
+  get the written-language default: 为→wéi (描述为/人口为 copula;
+  因为/为了/为何 keep wèi), 佛→fó, 切→qiē, 炸→zhá, 倒→dǎo, 塞→sài, 勒→lè,
+  葛→gě, 耶→yē, 椎→zhuī — matching the current pypinyin data (defensive
+  pins), plus the one genuine reorder 差→chà (N差 bad sense: 很差/成绩差/
+  身体差; the difference sense keeps entries and pins: 高差/落差/温差/时差/
+  电位差, 年龄差/之差/身高差, 误差/偏差/差距/差额/差价/差值/标准差/差不多/
+  差劲/差一点). Phrase entries for the opposite readings (仿佛/切身/爆炸/
+  倒水/活塞/差不多/脊椎/耶稣/勒紧/葛藤) keep priority.
+
+Applied after `ZHG2P()` construction (construction re-runs
+`large_pinyin.load()`, which overwrites phrase entries); `phonemize()`
+handles this. Add entries to fix more words.
 
 Single unsplit sentences longer than 512 phoneme tokens are rejected. Split
 long text before calling the model.

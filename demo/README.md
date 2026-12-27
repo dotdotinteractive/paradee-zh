@@ -18,10 +18,15 @@ runs the real misaki Chinese frontend inside the browser:
    (jieba is hand-built because jieba on PyPI is sdist-only; the rest are
    misaki's `zh` extra dependencies). Nothing is fetched from PyPI at runtime,
    so the demo also works where PyPI is slow or unreachable.
-3. A curated polyphone / modern-compound override table is registered with
-   jieba + pypinyin (mirrors `paradee_zh/polyphone_overrides.py`), then
-   `misaki.zh.ZHG2P(version="1.1")` phonemizes the typed text — the same
-   frontend as the Python package, including polyphone disambiguation.
+3. `misaki.zh.ZHG2P(version="1.1")` is constructed, then a curated two-layer
+   override table (mirrors `paradee_zh/polyphone_overrides.py`) is layered on
+   top: word-level readings for `large_pinyin` gaps/errors, plus single-char
+   default priority pins (为/佛/切/炸/倒/塞/勒/葛/耶/椎 match pypinyin's
+   data; 差→chà puts the bad-sense reading first). The order matters —
+   `ZHG2P()` construction re-runs `large_pinyin.load()`, which overwrites
+   phrase entries, so overrides must come after. Phonemized text then goes to
+   ONNX Runtime Web; the same frontend as the Python package, including
+   polyphone disambiguation.
 4. ONNX Runtime Web (also from jsDelivr) runs the selected ONNX model from
    `models/`; the page encodes, plays, and downloads the WAV.
 

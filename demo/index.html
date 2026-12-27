@@ -61,7 +61,7 @@
 
   <section class="card">
     <label for="text" data-i18n="label_text"></label>
-    <textarea id="text">你好，很高兴见到你。今天天气真好，我们去公园散步吧。</textarea>
+    <textarea id="text">我倒水的时候摔倒了，今天请假了，需要休息一下。你去重庆银行取点钱行不行，注意别取到假币。另外要仔细数数，我记得你说你最会数数。听说新出了一款外观特别像炸弹的空气炸锅，好像叫“三只猫”牌，据评测说只有它们家的热效率最高，你去买一个回来。不过这个炸锅特别重。回头我们可以炸鱼，炸土豆吃。最好再买点鸡翅膀，薄荷，还有荷叶。再去药店买点开塞露。好吧，坦率的说，我就是馋了，但是真的不是好吃懒做。</textarea>
 
     <div class="row">
       <div>
@@ -136,7 +136,139 @@ const MODEL_FILES = { hybrid: "paradee_int8_hybrid.onnx", fp32: "paradee.onnx", 
 // inside Pyodide. Keep in sync with paradee_zh/polyphone_overrides.py.
 // word -> per-character pinyin readings (tone numbers).
 const POLYPHONE_OVERRIDES = {
+  // modern compound absent from every dictionary
   "空气炸锅": ["kong1", "qi4", "zha2", "guo1"],
+  // 炸锅: large_pinyin's zhà guō is the splatter sense; the noun "frying pan"
+  // (and 空气炸锅) reads zhá guō, while 炸锅了 keeps zhà
+  "炸锅": ["zha2", "guo1"],
+  "炸锅了": ["zha4", "guo1", "le5"],
+  // restore correct readings large_pinyin overwrote or got wrong
+  "分散": ["fen1", "san4"],
+  "混浊": ["hun4", "zhuo2"],
+  "混行": ["hun4", "xing2"],
+  "舍得": ["she3", "de5"],
+  "赢得": ["ying2", "de2"],
+  "石磨": ["shi2", "mo4"],
+  "磨碎": ["mo2", "sui4"],
+  "尽可能": ["jin3", "ke3", "neng2"],
+  "当天": ["dang1", "tian1"],
+  "率部": ["shuai4", "bu4"],
+  "高差": ["gao1", "cha1"],
+  "落差": ["luo4", "cha1"],
+  "温差": ["wen1", "cha1"],
+  "时差": ["shi2", "cha1"],
+  "电位差": ["dian4", "wei4", "cha1"],
+  "菌盖": ["jun1", "gai4"],  // large_pinyin's jùn is wrong (mushroom cap)
+  "菌褶": ["jun1", "zhe3"],  // large_pinyin's jùn is wrong (mushroom gills)
+  "菌柄": ["jun1", "bing3"],  // large_pinyin's jùn is wrong (mushroom stipe)
+  "德累斯顿": ["de2", "lei2", "si1", "dun4"],
+  "作坊": ["zuo1", "fang2"],
+  "折衷": ["zhe2", "zhong1"],
+  "佛罗里达": ["fo2", "luo2", "li3", "da2"],
+  "塞上曲": ["sai4", "shang4", "qu3"],
+  "塞尔维亚": ["sai4", "er3", "wei2", "ya4"],
+  "阿塞拜疆": ["a1", "sai4", "bai4", "jiang1"],
+  "塞内加尔": ["sai4", "nei4", "jia1", "er3"],
+  "地塞米松": ["di4", "sai4", "mi3", "song1"],
+  "麦格塞塞": ["mai4", "ge2", "sai4", "sai4"],  // large_pinyin's 塞塞 -> sai1 is wrong
+  "不予": ["bu4", "yu3"],
+  "倒是": ["dao4", "shi4"],
+  "少帅": ["shao4", "shuai4"],
+  // pin readings for tokens jieba keeps whole but pypinyin re-splits
+  "局部地区": ["ju2", "bu4", "di4", "qu1"],
+  // missing but common
+  "率团": ["shuai4", "tuan2"],
+  "率军": ["shuai4", "jun1"],
+  "子空间": ["zi3", "kong1", "jian1"],
+  "长约": ["chang2", "yue1"],
+  "干辣椒": ["gan1", "la4", "jiao1"],
+  "还得": ["hai2", "dei3"],
+  // purpose-为: 为 + VP takes wèi (in order to), missing from dicts
+  "为纪念": ["wei4", "ji4", "nian4"],
+  "为庆祝": ["wei4", "qing4", "zhu4"],
+  "为保证": ["wei4", "bao3", "zheng4"],
+  "为便于": ["wei4", "bian4", "yu2"],
+  "为迎接": ["wei4", "ying2", "jie1"],
+  "为避免": ["wei4", "bi4", "mian3"],
+  "为适应": ["wei4", "shi4", "ying4"],
+  "为配合": ["wei4", "pei4", "he2"],
+  "为节省": ["wei4", "jie2", "sheng3"],
+  "为解决": ["wei4", "jie3", "jue2"],
+  // pour-倒: 倒 + directional complement takes dào, missing or split
+  "倒入": ["dao4", "ru4"],
+  "倒掉": ["dao4", "diao4"],
+  "倒出": ["dao4", "chu1"],  // entry exists but jieba splits 倒/出; add_word pins it
+  "倒进": ["dao4", "jin4"],
+  "倒满": ["dao4", "man3"],
+  "倒油": ["dao4", "you2"],
+  // 差 measurement: N差 takes chā (difference), missing from dicts
+  "年龄差": ["nian2", "ling2", "cha1"],
+  "之差": ["zhi1", "cha1"],
+  "身高差": ["shen1", "gao1", "cha1"],
+  "体重差": ["ti3", "zhong4", "cha1"],
+  "视力差": ["shi4", "li4", "cha1"],
+  "听力差": ["ting1", "li4", "cha1"],
+  // 只 classifier: numeral + 只 reads zhī (animal/one classifier); large_pinyin
+  // only ships 一只/几只, the rest fall back to the zhǐ ("only") default. Pin the
+  // realistic numeral range (只 solo stays zhǐ for 只需 etc.)
+  "两只": ["liang3", "zhi1"],
+  "三只": ["san1", "zhi1"],
+  "四只": ["si4", "zhi1"],
+  "五只": ["wu3", "zhi1"],
+  "六只": ["liu4", "zhi1"],
+  "七只": ["qi1", "zhi1"],
+  "八只": ["ba1", "zhi1"],
+  "九只": ["jiu3", "zhi1"],
+  "十只": ["shi2", "zhi1"],
+  "多只": ["duo1", "zhi1"],
+  "各只": ["ge4", "zhi1"],
+  "每只": ["mei3", "zhi1"],
+  "数只": ["shu4", "zhi1"],
+  "整只": ["zheng3", "zhi1"],
+  "半只": ["ban4", "zhi1"],
+  "百只": ["bai3", "zhi1"],
+  "千只": ["qian1", "zhi1"],
+  "万只": ["wan4", "zhi1"],
+  "只见": ["zhi3", "jian4"],  // large_pinyin's zhī is wrong (只见树木 = zhǐ jiàn)
+  // large_pinyin entry is correct but jieba splits the word, so the entry is
+  // never consulted and the solo fallback wins; add_word pins the token
+  // (surfaced by the danielwei0214 现汉-7th polyphone test set)
+  "和面": ["huo2", "mian4"],  // 和面/和面儿 = huó miàn (knead); jieba cuts 和/面儿
+  "色子": ["shai3", "zi5"],  // 色子 = shǎi zi (dice); jieba grabs 着色/子
+  "上声": ["shang3", "sheng1"],  // 上声 = shǎng shēng (third tone); jieba cuts 上/声
+  // 薄荷 = bò he: 荷 neutral (轻声) in 薄荷 per 现汉7/汉典/普通话大陆 (大陆
+  // bòhe ㄅㄛˋ ˙ㄏㄜ); large_pinyin's [bò][hé] reads 荷 hé (lotus); 薄 bò was
+  // already correct.  Surfaced by user testing.
+  "薄荷": ["bo4", "he5"],
+  // benchmark-surfaced words missing from every dictionary
+  "倒景": ["dao4", "jing3"],
+  "外差": ["wai4", "cha1"],
+  "干流": ["gan4", "liu2"],
+  // historical
+  "累迁": ["lei3", "qian1"],
+  // pins protecting the solo flips below (colloquial readings)
+  "塞进": ["sai1", "jin4"],
+  "塞入": ["sai1", "ru4"],
+  "塞住": ["sai1", "zhu4"],
+  "倒不如": ["dao4", "bu4", "ru2"],
+};
+
+// Single-char default priority flips: char -> comma-separated tone-marked
+// readings (first = default). Phrase-dict entries keep priority; this only
+// changes the fallback for words missing from the dictionaries. Keep in sync
+// with paradee_zh/polyphone_overrides.py SOLO_OVERRIDES.
+const SOLO_OVERRIDES = {
+  "为": "wéi,wèi",
+  "佛": "fó,fú,bó,bì",
+  "切": "qiē,qiè,qì",
+  "炸": "zhá,zhà",
+  "倒": "dǎo,dào",
+  "塞": "sài,sāi,sè",
+  "勒": "lè,lēi,lei",
+  "葛": "gě,gé",
+  "差": "chà,chā,chāi,cī,chài,cuō,jiē",
+  "耶": "yē,yé,xié",
+  "椎": "zhuī,chuí",
 };
 
 // ---------------------------------------------------------------- i18n ----
@@ -347,7 +479,14 @@ function finalToStd(ft, ini) {
   if (ini === "") {
     if (ft === "u") return "wu";
     if (ft && ft[0] === "u") return "w" + ft.slice(1); // uo->wo, ua->wa…
-    if (ft && ft[0] === "i") return "y" + ft;          // i->yi, in->yin…
+    // zero-initial i-finals absorb the i into y (iao→yao, iang→yang, ian→yan,
+    // ie→ye, ia→ya); in/ing/i keep the i (yin/ying/yi)
+    if (ft === "iao") return "yao";
+    if (ft === "iang") return "yang";
+    if (ft === "ian") return "yan";
+    if (ft === "ie") return "ye";
+    if (ft === "ia") return "ya";
+    if (ft && ft[0] === "i") return "y" + ft;          // i->yi, in->yin, ing->ying
   }
   return ft;
 }
@@ -482,20 +621,26 @@ async function initG2P() {
 import micropip
 await micropip.install([${wheelList}])
 `);
-  setStatus("status_override");
-  const overrideJson = JSON.stringify(POLYPHONE_OVERRIDES);
-  await py.runPythonAsync(`
-import jieba
-from pypinyin import load_phrases_dict
-_ov = ${overrideJson}
-for _w, _r in _ov.items():
-    jieba.add_word(_w, freq=1000000)
-    load_phrases_dict({_w: [[_x] for _x in _r]})
-`);
+  // Construct ZHG2P first: its __init__ runs large_pinyin.load(), which
+  // overwrites phrase entries — so the overrides must be layered on top
+  // afterwards (same order as Paradee._g2p_instance in the Python package).
   setStatus("status_init");
   await py.runPythonAsync(`
 from misaki import zh as _misaki_zh
 _g2p = _misaki_zh.ZHG2P(version="1.1")
+`);
+  setStatus("status_override");
+  const overrideJson = JSON.stringify(POLYPHONE_OVERRIDES);
+  const soloJson = JSON.stringify(SOLO_OVERRIDES);
+  await py.runPythonAsync(`
+import jieba
+from pypinyin import load_phrases_dict, load_single_dict
+_ov = ${overrideJson}
+for _w, _r in _ov.items():
+    jieba.add_word(_w, freq=1000000)
+    load_phrases_dict({_w: [[_x] for _x in _r]})
+_solo = ${soloJson}
+load_single_dict({ord(_c): _v for _c, _v in _solo.items()})
 `);
 }
 

@@ -86,6 +86,13 @@ SOLO_OVERRIDES: dict[str, str] = {
 POLYPHONE_OVERRIDES: dict[str, list[str]] = {
     # --- modern compound absent from every dictionary ---
     "空气炸锅": ["kong1", "qi4", "zha2", "guo1"],
+    # --- contextual reading of 数数 ---
+    # 仔细数数/认真数数 = reduplicated verb "count count" (shǔ shǔ, 3rd+3rd;
+    # misaki sandhi renders 2nd+3rd = shú shǔ — NOT the 看看/说说 neutral).
+    # 会数数/最会数数 = 数(verb)数(noun) "count number" = shǔ shù (3rd+4th).
+    "仔细数数": ["zi3", "xi4", "shu3", "shu3"],
+    "认真数数": ["ren4", "zhen1", "shu3", "shu3"],
+    "会数数": ["hui4", "shu3", "shu4"],
     # --- 炸锅: large_pinyin's zhà guō is the splatter sense; the noun "frying
     #     pan" (and 空气炸锅) reads zhá guō, while 炸锅了 keeps zhà ---
     "炸锅": ["zha2", "guo1"],

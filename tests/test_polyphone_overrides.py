@@ -63,6 +63,25 @@ def test_override_does_not_break_existing_frying_words():
     assert "ㄓㄚ2" in g2p("炸鱼")[0]
 
 
+def test_counting_reduplication_is_contextual():
+    g2p = _g2p()
+    # 仔细数数/认真数数 = reduplicated verb "count count" (shǔ shǔ, 3rd+3rd;
+    # sandhi → shú shǔ 2nd+3rd).  最会数数 = 数(verb)数(noun) "count number"
+    # = shǔ shù (3rd+4th).
+    assert _rd("数数") == "shu3shu4"  # bare = citation
+    assert _rd("仔细数数") == "zi3xi4shu3shu3"
+    assert _rd("认真数数") == "ren4zhen1shu3shu3"
+    assert _rd("最会数数") == "zui4hui4shu3shu4"
+
+    # Misaki: reduplicated verb sandhis 3+3 → 2+3; citation keeps 3+4.
+    for phrase in ("仔细数数", "认真数数"):
+        phonemes = g2p(phrase)[0]
+        assert "ㄕㄨ2ㄕㄨ3" in phonemes, phonemes
+    for phrase in ("最会数数",):
+        phonemes = g2p(phrase)[0]
+        assert "ㄕㄨ3ㄕㄨ4" in phonemes, phonemes
+
+
 def test_restored_entries_beat_large_pinyin():
     _g2p()  # ensure the frontend (and large_pinyin.load) ran
     # large_pinyin overwrote or got these wrong; the table restores them.

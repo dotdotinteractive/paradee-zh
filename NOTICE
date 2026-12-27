@@ -1,0 +1,14 @@
+paradee-zh
+Copyright (c) 2026 Killea
+
+This project is an unofficial Mandarin derivative of Paradee.
+
+Paradee was created by Sahil Mahendrakar and is distributed under the
+Apache License 2.0. See LICENSE and LICENSE.paradee.
+
+The training teacher was hexgrad/Kokoro-82M-v1.1-zh, voice zf_001.
+Kokoro-82M-v1.1-zh is distributed under the Apache License 2.0 by hexgrad.
+
+Some training sentences came from Tatoeba contributors and are licensed
+CC BY 2.0 FR. Per-sentence attribution metadata is included in
+data/zh_tatoeba_attribution_v3.jsonl and ATTRIBUTION.md.

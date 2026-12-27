@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "category": "wiki_independent",
+    "text": "都江堰水利工程沿用两千多年，至今仍在灌溉成都平原。",
+    "teacher": "001_wiki_independent_teacher.wav",
+    "student": "001_wiki_independent_student.wav"
+  },
+  {
+    "id": 6,
+    "category": "declarative",
+    "text": "清晨的地铁站人不多，广播里正在播放首班车提示。",
+    "teacher": "006_declarative_teacher.wav",
+    "student": "006_declarative_student.wav"
+  },
+  {
+    "id": 11,
+    "category": "question",
+    "text": "你今天为什么来得这么早？",
+    "teacher": "011_question_teacher.wav",
+    "student": "011_question_student.wav"
+  },
+  {
+    "id": 16,
+    "category": "exclamation",
+    "text": "太好了，我们终于赶上末班车了！",
+    "teacher": "016_exclamation_teacher.wav",
+    "student": "016_exclamation_student.wav"
+  },
+  {
+    "id": 20,
+    "category": "request",
+    "text": "请把窗户打开一点，屋里太闷了。",
+    "teacher": "020_request_teacher.wav",
+    "student": "020_request_student.wav"
+  },
+  {
+    "id": 24,
+    "category": "short",
+    "text": "好的，我马上回来。",
+    "teacher": "024_short_teacher.wav",
+    "student": "024_short_student.wav"
+  },
+  {
+    "id": 28,
+    "category": "number",
+    "text": "请在三月十八日下午三点前提交材料。",
+    "teacher": "028_number_teacher.wav",
+    "student": "028_number_student.wav"
+  },
+  {
+    "id": 30,
+    "category": "number_arabic",
+    "text": "2026年1月5日，账户余额是1286.75元。",
+    "teacher": "030_number_arabic_teacher.wav",
+    "student": "030_number_arabic_student.wav"
+  },
+  {
+    "id": 33,
+    "category": "polyphone",
+    "text": "他一边核对银行流水，一边调整行李箱的重量。",
+    "teacher": "033_polyphone_teacher.wav",
+    "student": "033_polyphone_student.wav"
+  },
+  {
+    "id": 35,
+    "category": "mixed_punct",
+    "text": "他说：“别急，先把门关上；外面风大，孩子容易着凉。”",
+    "teacher": "035_mixed_punct_teacher.wav",
+    "student": "035_mixed_punct_student.wav"
+  },
+  {
+    "id": 36,
+    "category": "long",
+    "text": "尽管这条路在地图上看起来并不远，但是考虑到山路崎岖、天气变化以及孩子们体力有限，我们还是决定提前出发。",
+    "teacher": "036_long_teacher.wav",
+    "student": "036_long_student.wav"
+  }
+]

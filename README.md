@@ -13,6 +13,9 @@ This project is **not affiliated with** the upstream Paradee author. It is a
 Mandarin derivative built by fine-tuning released Paradee v1.3 weights on
 Kokoro v1.1-zh teacher data.
 
+> **Made for [VocabDict](https://vocabplayer.com/download)** — paradee-zh will
+> power pronunciation in VocabDict's built-in Chinese dictionaries.
+
 ## Quick start
 
 ```bash

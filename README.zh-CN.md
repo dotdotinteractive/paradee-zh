@@ -11,6 +11,9 @@ synthesis-head 权重为 FP16，其余大矩阵使用 INT8。
 本项目是 Paradee 的**非官方普通话衍生版**，不是上游官方语言版本。它从已发布的
 Paradee v1.3 权重出发，在 Kokoro v1.1-zh teacher 数据上微调得到。
 
+> **为 [VocabDict](https://vocabplayer.com/download) 打造** —— paradee-zh 将用于
+> VocabDict 中文内建词典的发音。
+
 ## 快速开始
 
 ```bash

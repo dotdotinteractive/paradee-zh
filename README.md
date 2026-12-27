@@ -16,6 +16,12 @@ Kokoro v1.1-zh teacher data.
 > **Made for [VocabDict](https://vocabplayer.com/download)** — paradee-zh will
 > power pronunciation in VocabDict's built-in Chinese dictionaries.
 
+## Browser demo
+
+A pure browser demo is in [`demo/`](demo/). Serve that folder with any static
+file server and open it in a browser; it loads ONNX Runtime Web and the model
+from the GitHub release, then converts typed Chinese text to audio locally.
+
 ## Quick start
 
 ```bash

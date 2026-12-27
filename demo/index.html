@@ -82,8 +82,8 @@
     <input id="modelUrl" type="url" value="models/paradee_int8_hybrid.onnx" />
 
     <div class="actions">
-      <button id="loadBtn" class="primary" type="button" data-i18n="btn_load"></button>
-      <button id="synthBtn" type="button" disabled data-i18n="btn_synth"></button>
+      <button id="loadBtn" class="primary" type="button"></button>
+      <button id="synthBtn" type="button" disabled></button>
       <button id="downloadBtn" type="button" disabled data-i18n="btn_download"></button>
     </div>
 
@@ -151,8 +151,9 @@ const I18N = {
     opt_hybrid: "Hybrid INT8（推荐）", opt_fp32: "FP32（高保真）", opt_int8: "Plain INT8（最小）",
     label_speed: "语速：",
     label_modelurl: "模型 URL",
-    btn_load: "加载模型", btn_synth: "生成并播放", btn_download: "下载 WAV",
-    status_initial: "尚未加载。点击「加载模型」会先启动 Pyodide 并安装中文前端，再加载 ONNX 模型。",
+    btn_load: "加载模型", btn_loading: "加载中…", btn_reload: "重新加载", btn_retry: "重试",
+    btn_synth: "生成并播放", btn_play: "播放", btn_download: "下载 WAV",
+    status_autoloading: "正在自动加载 Pyodide 中文前端与 ONNX 模型…",
     status_pyodide: "正在加载 Pyodide 运行时（约 12 MB）…",
     status_install: "正在安装中文前端依赖（misaki，wheel 随 demo 托管）…",
     status_override: "正在应用多音字 / 现代词 override…",
@@ -163,6 +164,7 @@ const I18N = {
     status_need_text: "请输入中文文本。",
     status_gen_fail: "生成失败：{0}",
     status_done: "已生成，可以播放或下载 WAV。",
+    status_replay: "播放已生成的音频。",
     status_empty: "没有可发音的内容（全是标点或空白？）。",
     details_generated: "生成 {0} 秒音频，耗时 {1} ms。",
     label_phonemes: "音素（Phonemes）",
@@ -180,8 +182,9 @@ const I18N = {
     opt_hybrid: "Hybrid INT8（推薦）", opt_fp32: "FP32（高保真）", opt_int8: "Plain INT8（最小）",
     label_speed: "語速：",
     label_modelurl: "模型 URL",
-    btn_load: "載入模型", btn_synth: "生成並播放", btn_download: "下載 WAV",
-    status_initial: "尚未載入。點擊「載入模型」會先啟動 Pyodide 並安裝中文前端，再載入 ONNX 模型。",
+    btn_load: "載入模型", btn_loading: "載入中…", btn_reload: "重新載入", btn_retry: "重試",
+    btn_synth: "生成並播放", btn_play: "播放", btn_download: "下載 WAV",
+    status_autoloading: "正在自動載入 Pyodide 中文前端與 ONNX 模型…",
     status_pyodide: "正在載入 Pyodide 執行階段（約 12 MB）…",
     status_install: "正在安裝中文前端依賴（misaki，wheel 隨 demo 託管）…",
     status_override: "正在套用多音字 / 現代詞 override…",
@@ -192,6 +195,7 @@ const I18N = {
     status_need_text: "請輸入中文文本。",
     status_gen_fail: "生成失敗：{0}",
     status_done: "已生成，可以播放或下載 WAV。",
+    status_replay: "播放已生成的音訊。",
     status_empty: "沒有可發音的內容（全是標點或空白？）。",
     details_generated: "生成 {0} 秒音訊，耗時 {1} ms。",
     label_phonemes: "音素（Phonemes）",
@@ -209,8 +213,9 @@ const I18N = {
     opt_hybrid: "Hybrid INT8 (recommended)", opt_fp32: "FP32 (high fidelity)", opt_int8: "Plain INT8 (smallest)",
     label_speed: "Speed: ",
     label_modelurl: "Model URL",
-    btn_load: "Load model", btn_synth: "Generate & play", btn_download: "Download WAV",
-    status_initial: "Not loaded yet. \u201CLoad model\u201D boots Pyodide, installs the Chinese frontend, then loads the ONNX model.",
+    btn_load: "Load model", btn_loading: "Loading…", btn_reload: "Reload", btn_retry: "Retry",
+    btn_synth: "Generate & play", btn_play: "Play", btn_download: "Download WAV",
+    status_autoloading: "Auto-loading the Pyodide frontend and the ONNX model…",
     status_pyodide: "Loading Pyodide runtime (~12 MB)…",
     status_install: "Installing Chinese frontend deps (misaki, wheels bundled with the demo)…",
     status_override: "Applying polyphone / modern-word overrides…",
@@ -221,6 +226,7 @@ const I18N = {
     status_need_text: "Please enter Chinese text.",
     status_gen_fail: "Generation failed: {0}",
     status_done: "Generated. Play it or download the WAV.",
+    status_replay: "Playing the generated audio.",
     status_empty: "Nothing speakable (only punctuation or whitespace?).",
     details_generated: "Generated {0} s of audio in {1} ms.",
     label_phonemes: "Phonemes",
@@ -276,6 +282,24 @@ function setStatus(key, params, kind = "") { lastStatus = { key, params, kind };
 function setStatusRaw(raw, kind = "") { lastStatus = { raw, kind }; renderStatus(); }
 function setDetails(key, params) { lastDetails = { key, params }; detailsEl.textContent = t(key, ...params); }
 
+// Load button: auto-load runs on page open; the button covers loading, retry
+// after a failure, and a manual reload (e.g. after switching model precision).
+function updateLoadButton() {
+  if (loading) { loadBtn.textContent = t("btn_loading"); loadBtn.disabled = true; }
+  else if (loadFailed) { loadBtn.textContent = t("btn_retry"); loadBtn.disabled = false; }
+  else if (session) { loadBtn.textContent = t("btn_reload"); loadBtn.disabled = false; }
+  else { loadBtn.textContent = t("btn_load"); loadBtn.disabled = false; }
+  precisionEl.disabled = loading;
+}
+// Synth button: "Generate & play" when the text has no audio yet, plain
+// "Play" to replay the audio already generated for the current text.
+function updateSynthButton() {
+  const ready = !!session && !loading;
+  const canReplay = ready && lastAudio && lastAudioText === textEl.value.trim();
+  synthBtn.textContent = canReplay ? t("btn_play") : t("btn_synth");
+  synthBtn.disabled = !ready;
+}
+
 function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
@@ -287,6 +311,8 @@ function applyLang() {
   renderStatus();
   if (lastDetails) detailsEl.textContent = t(lastDetails.key, ...lastDetails.params);
   renderPhonemes();
+  updateLoadButton();
+  updateSynthButton();
 }
 
 // --------------------------------------------- phoneme -> pinyin display ----
@@ -442,7 +468,9 @@ function encodeWav(samples) {
 }
 
 // ------------------------------------------------------------- runtime ----
-let py = null, session = null, vocab = null, lastAudio = null;
+let py = null, session = null, vocab = null;
+let lastAudio = null, lastAudioText = null, lastAudioUrl = null;
+let loading = false, loadFailed = false;
 
 async function initG2P() {
   setStatus("status_pyodide");
@@ -485,7 +513,9 @@ async function loadAssets() {
 }
 
 async function loadModel() {
-  loadBtn.disabled = true; synthBtn.disabled = true;
+  if (loading) return;
+  loading = true; loadFailed = false;
+  updateLoadButton(); updateSynthButton();
   try {
     if (!py) await initG2P();
     await loadAssets();
@@ -493,12 +523,13 @@ async function loadModel() {
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     session = await ort.InferenceSession.create(modelUrlEl.value, { executionProviders: ["wasm"], executionMode: "sequential" });
-    synthBtn.disabled = false;
     setStatus("status_loaded", [], "ok");
   } catch (error) {
+    loadFailed = true;
     setStatus("status_load_fail", [error.message], "error");
   } finally {
-    loadBtn.disabled = false;
+    loading = false;
+    updateLoadButton(); updateSynthButton();
   }
 }
 
@@ -529,27 +560,43 @@ async function synthesize() {
     }
     renderPhonemes();
     lastAudio = new Float32Array(waves.reduce((sum, w) => sum + w.length, 0));
-    if (!lastAudio.length) { setStatus("status_empty", [], "error"); return; }
+    if (!lastAudio.length) { lastAudio = null; setStatus("status_empty", [], "error"); return; }
     let offset = 0;
     for (const w of waves) { lastAudio.set(w, offset); offset += w.length; }
     setDetails("details_generated", [(lastAudio.length / SAMPLE_RATE).toFixed(2), (performance.now() - started).toFixed(0)]);
-    const url = URL.createObjectURL(encodeWav(lastAudio));
-    audioEl.src = url;
+    if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+    lastAudioUrl = URL.createObjectURL(encodeWav(lastAudio));
+    lastAudioText = text;
+    audioEl.src = lastAudioUrl;
     await audioEl.play().catch(() => {});
     downloadBtn.disabled = false;
     setStatus("status_done", [], "ok");
   } catch (error) {
     setStatus("status_gen_fail", [error.message], "error");
   } finally {
-    synthBtn.disabled = false;
+    updateSynthButton();
   }
 }
 
 // ------------------------------------------------------------- wiring ----
-precisionEl.addEventListener("change", () => { modelUrlEl.value = `models/${MODEL_FILES[precisionEl.value]}`; });
+textEl.addEventListener("input", updateSynthButton);
+precisionEl.addEventListener("change", () => {
+  modelUrlEl.value = `models/${MODEL_FILES[precisionEl.value]}`;
+  if (!loading) loadModel(); // auto-reload with the newly selected model
+});
 speedEl.addEventListener("input", () => { speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`; });
 loadBtn.addEventListener("click", loadModel);
-synthBtn.addEventListener("click", synthesize);
+synthBtn.addEventListener("click", () => {
+  if (lastAudio && lastAudioText === textEl.value.trim()) {
+    // Replay: audio for this exact text already exists — no re-synthesis.
+    if (audioEl.src !== lastAudioUrl) audioEl.src = lastAudioUrl;
+    audioEl.currentTime = 0;
+    audioEl.play().catch(() => {});
+    setStatus("status_replay", [], "ok");
+    return;
+  }
+  synthesize();
+});
 downloadBtn.addEventListener("click", () => {
   if (!lastAudio) return;
   const url = URL.createObjectURL(encodeWav(lastAudio));
@@ -567,12 +614,13 @@ fmtEl.addEventListener("change", () => {
   renderPhonemes();
 });
 
-// init
+// init: apply the language, then auto-load the runtime and model (no click).
 fmtEl.value = localStorage.getItem("paradee-zh-fmt") || "pinyin";
 if (!["pinyin", "pinyin-number", "bopomofo"].includes(fmtEl.value)) fmtEl.value = "pinyin";
 speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`;
-lastStatus = { key: "status_initial", params: [], kind: "" };
+lastStatus = { key: "status_autoloading", params: [], kind: "" };
 applyLang();
+loadModel();
 </script>
 </body>
 </html>

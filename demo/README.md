@@ -9,7 +9,9 @@ python3 -m http.server 8000
 
 Then open <http://127.0.0.1:8000/>.
 
-The page runs the real misaki Chinese frontend inside the browser:
+Everything loads automatically when the page opens — no click needed (the
+model selector can still switch precision, which reloads the model). The page
+runs the real misaki Chinese frontend inside the browser:
 
 1. **Pyodide** (v0.28.3, from the jsDelivr CDN) boots a Python runtime.
 2. `micropip` installs the bundled pure-Python wheels from `pyodide-packages/`

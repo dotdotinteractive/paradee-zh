@@ -994,11 +994,17 @@ def apply_overrides() -> None:
     import jieba
     from pypinyin import load_phrases_dict, load_single_dict
 
-    for word, readings in POLYPHONE_OVERRIDES.items():
-        # Keep the whole compound as one token so pypinyin looks up the phrase
-        # instead of falling back to per-character defaults.
+    # Keep the whole compound as one token so pypinyin looks up the phrase
+    # instead of falling back to per-character defaults.
+    for word in POLYPHONE_OVERRIDES:
         jieba.add_word(word, freq=1_000_000)
-        # pypinyin phrase-dict format: one single-reading list per character.
-        load_phrases_dict({word: [[reading] for reading in readings]})
+    # pypinyin phrase-dict format: one single-reading list per character.
+    # One batched call: every load_* call retrains pypinyin's segmenter
+    # (mmseg.retrain, ~60 ms per call in CPython), so a per-entry loop here
+    # would retrain once per word — 592 entries used to take ~39 s.
+    load_phrases_dict(
+        {word: [[reading] for reading in readings]
+         for word, readings in POLYPHONE_OVERRIDES.items()}
+    )
 
     load_single_dict({ord(char): readings for char, readings in SOLO_OVERRIDES.items()})

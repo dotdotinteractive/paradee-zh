@@ -30,6 +30,12 @@
     .status { min-height: 1.6em; margin-top: 14px; color: var(--muted); }
     .status.error { color: #b42318; }
     .status.ok { color: #067647; }
+    .load-progress { margin-top: 10px; }
+    .load-progress[hidden] { display: none; }
+    .load-progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; color: var(--muted); font-size: 13px; }
+    .load-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: #e7ebf0; }
+    .load-progress-bar { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #60a5fa, var(--accent)); transition: width .18s ease-out; }
+    .load-progress-note { margin-top: 6px; color: var(--muted); font-size: 13px; }
     .meta { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; }
     .meta-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .meta-head strong { color: var(--ink); }
@@ -89,6 +95,16 @@
 
     <audio id="audio" controls></audio>
     <div id="status" class="status" role="status"></div>
+    <div id="loadProgress" class="load-progress" hidden>
+      <div class="load-progress-meta">
+        <span id="loadProgressLabel" data-i18n="label_loading_progress"></span>
+        <span id="loadProgressValue">0%</span>
+      </div>
+      <div id="loadProgressTrack" class="load-progress-track" role="progressbar" aria-labelledby="loadProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="loadProgressBar" class="load-progress-bar"></div>
+      </div>
+      <div class="load-progress-note" data-i18n="loading_note"></div>
+    </div>
 
     <div class="meta">
       <div class="meta-head">
@@ -112,11 +128,9 @@
 </main>
 
 <script type="module">
-import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/ort.min.mjs";
-import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.mjs";
-
 const SAMPLE_RATE = 24000;
 const MAX_PHONEMES = 512;
+const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/ort.min.mjs";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/";
 // Pure-Python wheels bundled in pyodide-packages/ so the demo never touches PyPI.
 // jieba is a hand-built pure-Python wheel (jieba on PyPI is sdist-only).
@@ -1059,6 +1073,8 @@ const I18N = {
     label_modelurl: "模型 URL",
     btn_load: "加载模型", btn_loading: "加载中…", btn_reload: "重新加载", btn_retry: "重试",
     btn_synth: "生成并播放", btn_play: "播放", btn_download: "下载 WAV",
+    label_loading_progress: "载入进度",
+    loading_note: "首次加载需要下载 Pyodide、中文前端和模型，可能要 1 分钟左右；进度为大致估计，请耐心等待。",
     status_autoloading: "正在自动加载 Pyodide 中文前端与 ONNX 模型…",
     status_pyodide: "正在加载 Pyodide 运行时（约 12 MB）…",
     status_install: "正在安装中文前端依赖（misaki，wheel 随 demo 托管）…",
@@ -1090,6 +1106,8 @@ const I18N = {
     label_modelurl: "模型 URL",
     btn_load: "載入模型", btn_loading: "載入中…", btn_reload: "重新載入", btn_retry: "重試",
     btn_synth: "生成並播放", btn_play: "播放", btn_download: "下載 WAV",
+    label_loading_progress: "載入進度",
+    loading_note: "首次載入需要下載 Pyodide、中文前端和模型，可能要 1 分鐘左右；進度為大致估計，請耐心等待。",
     status_autoloading: "正在自動載入 Pyodide 中文前端與 ONNX 模型…",
     status_pyodide: "正在載入 Pyodide 執行階段（約 12 MB）…",
     status_install: "正在安裝中文前端依賴（misaki，wheel 隨 demo 託管）…",
@@ -1121,6 +1139,8 @@ const I18N = {
     label_modelurl: "Model URL",
     btn_load: "Load model", btn_loading: "Loading…", btn_reload: "Reload", btn_retry: "Retry",
     btn_synth: "Generate & play", btn_play: "Play", btn_download: "Download WAV",
+    label_loading_progress: "Loading progress",
+    loading_note: "The first load downloads Pyodide, the Chinese frontend, and the model; it can take about a minute. Progress is approximate — please keep this tab open.",
     status_autoloading: "Auto-loading the Pyodide frontend and the ONNX model…",
     status_pyodide: "Loading Pyodide runtime (~12 MB)…",
     status_install: "Installing Chinese frontend deps (misaki, wheels bundled with the demo)…",
@@ -1168,6 +1188,10 @@ const synthBtn = document.querySelector("#synthBtn");
 const downloadBtn = document.querySelector("#downloadBtn");
 const audioEl = document.querySelector("#audio");
 const statusEl = document.querySelector("#status");
+const loadProgressEl = document.querySelector("#loadProgress");
+const loadProgressTrackEl = document.querySelector("#loadProgressTrack");
+const loadProgressBarEl = document.querySelector("#loadProgressBar");
+const loadProgressValueEl = document.querySelector("#loadProgressValue");
 const phonemesEl = document.querySelector("#phonemes");
 const detailsEl = document.querySelector("#details");
 const langEl = document.querySelector("#lang");
@@ -1184,9 +1208,73 @@ function renderStatus() {
   statusEl.textContent = lastStatus.raw !== undefined ? lastStatus.raw : t(lastStatus.key, ...(lastStatus.params || []));
   statusEl.className = `status ${lastStatus.kind || ""}`;
 }
-function setStatus(key, params, kind = "") { lastStatus = { key, params, kind }; renderStatus(); }
+function setStatus(key, params, kind = "") { lastStatus = { key, params, kind }; renderStatus(); updateLoadProgressStage(key); }
 function setStatusRaw(raw, kind = "") { lastStatus = { raw, kind }; renderStatus(); }
 function setDetails(key, params) { lastDetails = { key, params }; detailsEl.textContent = t(key, ...params); }
+
+// Approximate loading progress. Pyodide/micropip/ONNX do not expose byte-level
+// progress for every step, so each stage sets a floor + cap and a timer creeps
+// toward the cap. This is deliberately a reassurance indicator, not a precise
+// measurement; the note next to the bar says so to the user.
+const LOAD_STAGE_PROGRESS = {
+  status_autoloading: [0, 5],
+  status_pyodide: [3, 25],
+  status_install: [20, 48],
+  status_init: [45, 70],
+  status_override: [68, 74],
+  status_model: [74, 96],
+};
+let loadProgressValue = 0;
+let loadProgressCap = LOAD_STAGE_PROGRESS.status_autoloading[1];
+let loadProgressTimer = null;
+
+function renderLoadProgress() {
+  const percent = Math.max(0, Math.min(100, loadProgressValue));
+  const rounded = Math.round(percent);
+  loadProgressBarEl.style.width = `${percent}%`;
+  loadProgressValueEl.textContent = `${rounded}%`;
+  loadProgressTrackEl.setAttribute("aria-valuenow", String(rounded));
+}
+
+function tickLoadProgress() {
+  if (loadProgressValue >= loadProgressCap) return;
+  const distance = loadProgressCap - loadProgressValue;
+  const step = Math.max(distance * 0.035, 0.04);
+  loadProgressValue = Math.min(loadProgressCap, loadProgressValue + step);
+  renderLoadProgress();
+}
+
+function startLoadProgress() {
+  loadProgressValue = 0;
+  loadProgressCap = LOAD_STAGE_PROGRESS.status_autoloading[1];
+  loadProgressEl.hidden = false;
+  if (loadProgressTimer) clearInterval(loadProgressTimer);
+  loadProgressTimer = setInterval(tickLoadProgress, 120);
+  renderLoadProgress();
+}
+
+function updateLoadProgressStage(key) {
+  const stage = LOAD_STAGE_PROGRESS[key];
+  if (!stage || loadProgressEl.hidden) return;
+  let [floor, cap] = stage;
+  // A manual reload normally reuses the already-initialized Pyodide frontend,
+  // so the model step is the whole job rather than only the final quarter.
+  if (key === "status_model" && py) [floor, cap] = [18, 95];
+  loadProgressValue = Math.max(loadProgressValue, floor);
+  loadProgressCap = cap;
+  renderLoadProgress();
+}
+
+function stopLoadProgress(complete) {
+  if (loadProgressTimer) {
+    clearInterval(loadProgressTimer);
+    loadProgressTimer = null;
+  }
+  if (!complete) { loadProgressEl.hidden = true; return; }
+  loadProgressValue = 100;
+  renderLoadProgress();
+  setTimeout(() => { if (!loading) loadProgressEl.hidden = true; }, 900);
+}
 
 // Load button: auto-load runs on page open; the button covers loading, retry
 // after a failure, and a manual reload (e.g. after switching model precision).
@@ -1382,11 +1470,25 @@ function encodeWav(samples) {
 
 // ------------------------------------------------------------- runtime ----
 let py = null, session = null, vocab = null;
+let ort = null, loadPyodideFn = null;
 let lastAudio = null, lastAudioText = null, lastAudioUrl = null;
 let loading = false, loadFailed = false;
 
+// Dynamic imports let the page render the progress UI before the CDN modules
+// arrive; static imports would block this whole module before any status paint.
+async function ensureOrt() {
+  if (!ort) ort = await import(ORT_URL);
+  return ort;
+}
+
+async function ensurePyodideModule() {
+  if (!loadPyodideFn) loadPyodideFn = (await import(`${PYODIDE_INDEX}pyodide.mjs`)).loadPyodide;
+  return loadPyodideFn;
+}
+
 async function initG2P() {
   setStatus("status_pyodide");
+  const loadPyodide = await ensurePyodideModule();
   py = await loadPyodide({ indexURL: PYODIDE_INDEX });
   setStatus("status_install");
   await py.loadPackage("micropip");
@@ -1406,13 +1508,16 @@ _g2p = _misaki_zh.ZHG2P(version="1.1")
   setStatus("status_override");
   const overrideJson = JSON.stringify(POLYPHONE_OVERRIDES);
   const soloJson = JSON.stringify(SOLO_OVERRIDES);
+  // pypinyin's load_* each retrain the segmenter (~60 ms/call), so the
+  // phrase table goes in as ONE batched call — a per-entry loop here would
+  // retrain once per word. jieba.add_word is cheap and stays a loop.
   await py.runPythonAsync(`
 import jieba
 from pypinyin import load_phrases_dict, load_single_dict
 _ov = ${overrideJson}
-for _w, _r in _ov.items():
+for _w in _ov:
     jieba.add_word(_w, freq=1000000)
-    load_phrases_dict({_w: [[_x] for _x in _r]})
+load_phrases_dict({_w: [[_x] for _x in _r] for _w, _r in _ov.items()})
 _solo = ${soloJson}
 load_single_dict({ord(_c): _v for _c, _v in _solo.items()})
 `);
@@ -1434,18 +1539,27 @@ async function loadAssets() {
 async function loadModel() {
   if (loading) return;
   loading = true; loadFailed = false;
+  startLoadProgress();
   updateLoadButton(); updateSynthButton();
   try {
+    // Start the ONNX Runtime module download in parallel with the Pyodide
+    // frontend; the catch handler only suppresses an unhandled rejection if
+    // the frontend fails first, while the await below still surfaces errors.
+    const ortTask = ensureOrt();
+    ortTask.catch(() => {});
     if (!py) await initG2P();
     await loadAssets();
     setStatus("status_model", [modelUrlEl.value]);
+    await ortTask;
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
     session = await ort.InferenceSession.create(modelUrlEl.value, { executionProviders: ["wasm"], executionMode: "sequential" });
     setStatus("status_loaded", [], "ok");
+    stopLoadProgress(true);
   } catch (error) {
     loadFailed = true;
     setStatus("status_load_fail", [error.message], "error");
+    stopLoadProgress(false);
   } finally {
     loading = false;
     updateLoadButton(); updateSynthButton();

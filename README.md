@@ -70,6 +70,12 @@ tone digits. Text is split on Chinese terminal punctuation while keeping
 closing quotes and repeated punctuation with the sentence they close. Parts
 are joined with a 300 ms silence by default.
 
+Because `pypinyin_dict` (misaki's phrase dictionary) is a static snapshot, a
+few recent compounds and polyphones are corrected by a curated override table
+in `paradee_zh/polyphone_overrides.py`, registered with jieba and pypinyin
+before phonemization. For example 空气炸锅 (air fryer) reads `zhá` (the frying
+sense) rather than `zhà` (bomb). Add entries there to fix more words.
+
 Single unsplit sentences longer than 512 phoneme tokens are rejected. Split
 long text before calling the model.
 

@@ -161,6 +161,11 @@ class Paradee:
             from misaki import zh
 
             self._g2p = zh.ZHG2P(version="1.1")
+            # Layer curated overrides on top of the (now fully initialized)
+            # misaki frontend so they win over any large_pinyin entry.
+            from .polyphone_overrides import apply_overrides
+
+            apply_overrides()
         return self._g2p
 
     def phonemize(self, text: str) -> str:

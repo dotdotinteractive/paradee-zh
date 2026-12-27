@@ -10,8 +10,12 @@
     body { margin: 0; font: 16px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
     main { max-width: 880px; margin: 0 auto; padding: 32px 18px 56px; }
     header { margin-bottom: 22px; }
+    .header-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: space-between; }
     h1 { margin: 0 0 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; letter-spacing: 0; }
-    .lede { margin: 0; color: var(--muted); max-width: 680px; }
+    .lede { margin: 0; color: var(--muted); max-width: 620px; }
+    .lang-picker { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
+    .lang-picker label { font-size: 13px; font-weight: 650; color: var(--muted); margin: 0; }
+    .lang-picker select { width: 100%; }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 8px 28px rgba(23, 32, 42, .06); }
     label { display: block; font-weight: 650; margin: 16px 0 7px; }
     label:first-child { margin-top: 0; }
@@ -27,7 +31,10 @@
     .status.error { color: #b42318; }
     .status.ok { color: #067647; }
     .meta { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; color: var(--muted); font-size: 14px; }
-    .phonemes { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .meta-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .meta-head strong { color: var(--ink); }
+    .meta-head select { width: auto; padding: 6px 10px; font-size: 13px; }
+    .phonemes { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: var(--ink); }
     audio { width: 100%; margin-top: 14px; }
     .hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
     footer { margin-top: 18px; color: var(--muted); font-size: 14px; }
@@ -36,52 +43,71 @@
 <body>
 <main>
   <header>
-    <h1>paradee-zh</h1>
-    <p class="lede">纯浏览器普通话 TTS：输入中文，浏览器内用 Pyodide 跑 misaki 中文前端 + ONNX Runtime Web 推理模型，无需服务器。</p>
+    <div class="header-row">
+      <div>
+        <h1>paradee-zh</h1>
+        <p class="lede" data-i18n="lede"></p>
+      </div>
+      <div class="lang-picker">
+        <label for="lang" data-i18n="label_lang"></label>
+        <select id="lang">
+          <option value="zh-CN" data-i18n="opt_zhcn"></option>
+          <option value="zh-TW" data-i18n="opt_zhtw"></option>
+          <option value="en" data-i18n="opt_en"></option>
+        </select>
+      </div>
+    </div>
   </header>
 
   <section class="card">
-    <label for="text">中文文本</label>
+    <label for="text" data-i18n="label_text"></label>
     <textarea id="text">你好，很高兴见到你。今天天气真好，我们去公园散步吧。</textarea>
 
     <div class="row">
       <div>
-        <label for="precision">模型</label>
+        <label for="precision" data-i18n="label_model"></label>
         <select id="precision">
-          <option value="hybrid" selected>Hybrid INT8（推荐）</option>
-          <option value="fp32">FP32（高保真）</option>
-          <option value="int8">Plain INT8（最小）</option>
+          <option value="hybrid" data-i18n="opt_hybrid" selected></option>
+          <option value="fp32" data-i18n="opt_fp32"></option>
+          <option value="int8" data-i18n="opt_int8"></option>
         </select>
       </div>
       <div>
-        <label for="speed">语速：<span id="speedValue">1.00x</span></label>
+        <label for="speed"><span data-i18n="label_speed"></span><span id="speedValue">1.00x</span></label>
         <input id="speed" type="range" min="0.7" max="1.3" step="0.05" value="1" />
       </div>
     </div>
 
-    <label for="modelUrl">模型 URL</label>
+    <label for="modelUrl" data-i18n="label_modelurl"></label>
     <input id="modelUrl" type="url" value="models/paradee_int8_hybrid.onnx" />
 
     <div class="actions">
-      <button id="loadBtn" class="primary" type="button">加载模型</button>
-      <button id="synthBtn" type="button" disabled>生成并播放</button>
-      <button id="downloadBtn" type="button" disabled>下载 WAV</button>
+      <button id="loadBtn" class="primary" type="button" data-i18n="btn_load"></button>
+      <button id="synthBtn" type="button" disabled data-i18n="btn_synth"></button>
+      <button id="downloadBtn" type="button" disabled data-i18n="btn_download"></button>
     </div>
 
     <audio id="audio" controls></audio>
-    <div id="status" class="status" role="status">尚未加载。点击「加载模型」会先启动 Pyodide 并安装中文前端，再加载 ONNX 模型。</div>
+    <div id="status" class="status" role="status"></div>
 
     <div class="meta">
-      <strong>Phonemes</strong>
+      <div class="meta-head">
+        <strong data-i18n="label_phonemes"></strong>
+        <select id="fmt" aria-label="phoneme format">
+          <option value="pinyin" data-i18n="fmt_pinyin"></option>
+          <option value="pinyin-number" data-i18n="fmt_pinyin_num"></option>
+          <option value="bopomofo" data-i18n="fmt_bopomofo"></option>
+        </select>
+      </div>
       <div id="phonemes" class="phonemes">—</div>
-      <div id="details">—</div>
+      <div id="details"></div>
     </div>
-    <p class="hint">中文前端是 Pyodide 里运行的真正 misaki <code>ZHG2P(version="1.1")</code>，与 Python 包逐字一致（含多音字消歧）；依赖 wheel 已随 demo 托管，不走 PyPI。模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题。单句超过 512 个 phoneme tokens 时请先分句。</p>
+    <p class="hint" data-i18n="hint"></p>
   </section>
 
   <footer>
-    paradee-zh is an unofficial Mandarin derivative of Paradee. Teacher:
-    <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">hexgrad/Kokoro-82M-v1.1-zh</a>.
+    <span data-i18n="footer_text"></span>
+    <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">hexgrad/Kokoro-82M-v1.1-zh</a>
   </footer>
 </main>
 
@@ -104,11 +130,121 @@ const WHEELS = [
   "ordered_set-4.1.0-py3-none-any.whl",
   "proces-0.1.7-py3-none-any.whl",
 ];
-const MODEL_FILES = {
-  hybrid: "paradee_int8_hybrid.onnx",
-  fp32: "paradee.onnx",
-  int8: "paradee_int8.onnx",
+const MODEL_FILES = { hybrid: "paradee_int8_hybrid.onnx", fp32: "paradee.onnx", int8: "paradee_int8.onnx" };
+
+// Curated polyphone / modern-compound overrides, applied to jieba + pypinyin
+// inside Pyodide. Keep in sync with paradee_zh/polyphone_overrides.py.
+// word -> per-character pinyin readings (tone numbers).
+const POLYPHONE_OVERRIDES = {
+  "空气炸锅": ["kong1", "qi4", "zha2", "guo1"],
 };
+
+// ---------------------------------------------------------------- i18n ----
+const I18N = {
+  "zh-CN": {
+    doc_title: "paradee-zh · 纯浏览器 Demo",
+    lede: "纯浏览器普通话 TTS：输入中文，浏览器内用 Pyodide 跑真正的 misaki 中文前端，再用 ONNX Runtime Web 推理模型，无需服务器。",
+    label_lang: "界面语言",
+    opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
+    label_text: "中文文本",
+    label_model: "模型",
+    opt_hybrid: "Hybrid INT8（推荐）", opt_fp32: "FP32（高保真）", opt_int8: "Plain INT8（最小）",
+    label_speed: "语速：",
+    label_modelurl: "模型 URL",
+    btn_load: "加载模型", btn_synth: "生成并播放", btn_download: "下载 WAV",
+    status_initial: "尚未加载。点击「加载模型」会先启动 Pyodide 并安装中文前端，再加载 ONNX 模型。",
+    status_pyodide: "正在加载 Pyodide 运行时（约 12 MB）…",
+    status_install: "正在安装中文前端依赖（misaki，wheel 随 demo 托管）…",
+    status_override: "正在应用多音字 / 现代词 override…",
+    status_init: "正在初始化 misaki ZHG2P(version=\"1.1\")…",
+    status_model: "正在下载并加载模型：{0}",
+    status_loaded: "模型与中文前端已加载，可以生成音频。",
+    status_load_fail: "加载失败：{0}",
+    status_need_text: "请输入中文文本。",
+    status_gen_fail: "生成失败：{0}",
+    status_done: "已生成，可以播放或下载 WAV。",
+    status_empty: "没有可发音的内容（全是标点或空白？）。",
+    details_generated: "生成 {0} 秒音频，耗时 {1} ms。",
+    label_phonemes: "音素（Phonemes）",
+    fmt_pinyin: "拼音（声调符号）", fmt_pinyin_num: "拼音（数字）", fmt_bopomofo: "注音",
+    hint: "中文前端是 Pyodide 里运行的真正 misaki ZHG2P(version=\"1.1\")，与 Python 包逐字一致（含多音字消歧）；依赖 wheel 已随 demo 托管，不走 PyPI。模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题。单句超过 512 个 phoneme tokens 时请先分句。",
+    footer_text: "paradee-zh 是 Paradee 的非官方普通话衍生版。Teacher：",
+  },
+  "zh-TW": {
+    doc_title: "paradee-zh · 純瀏覽器 Demo",
+    lede: "純瀏覽器普通話 TTS：輸入中文，瀏覽器內用 Pyodide 跑真正的 misaki 中文前端，再用 ONNX Runtime Web 推理模型，無需伺服器。",
+    label_lang: "介面語言",
+    opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
+    label_text: "中文文本",
+    label_model: "模型",
+    opt_hybrid: "Hybrid INT8（推薦）", opt_fp32: "FP32（高保真）", opt_int8: "Plain INT8（最小）",
+    label_speed: "語速：",
+    label_modelurl: "模型 URL",
+    btn_load: "載入模型", btn_synth: "生成並播放", btn_download: "下載 WAV",
+    status_initial: "尚未載入。點擊「載入模型」會先啟動 Pyodide 並安裝中文前端，再載入 ONNX 模型。",
+    status_pyodide: "正在載入 Pyodide 執行階段（約 12 MB）…",
+    status_install: "正在安裝中文前端依賴（misaki，wheel 隨 demo 託管）…",
+    status_override: "正在套用多音字 / 現代詞 override…",
+    status_init: "正在初始化 misaki ZHG2P(version=\"1.1\")…",
+    status_model: "正在下載並載入模型：{0}",
+    status_loaded: "模型與中文前端已載入，可以生成音訊。",
+    status_load_fail: "載入失敗：{0}",
+    status_need_text: "請輸入中文文本。",
+    status_gen_fail: "生成失敗：{0}",
+    status_done: "已生成，可以播放或下載 WAV。",
+    status_empty: "沒有可發音的內容（全是標點或空白？）。",
+    details_generated: "生成 {0} 秒音訊，耗時 {1} ms。",
+    label_phonemes: "音素（Phonemes）",
+    fmt_pinyin: "拼音（聲調符號）", fmt_pinyin_num: "拼音（數字）", fmt_bopomofo: "注音",
+    hint: "中文前端是 Pyodide 裡執行的真正 misaki ZHG2P(version=\"1.1\")，與 Python 包逐字一致（含多音字消歧）；依賴 wheel 已隨 demo 託管，不走 PyPI。模型隨 demo 一同託管，避免 GitHub Release 直連的 CORS 問題。單句超過 512 個 phoneme tokens 時請先分句。",
+    footer_text: "paradee-zh 是 Paradee 的非官方普通話衍生版。Teacher：",
+  },
+  en: {
+    doc_title: "paradee-zh · Pure Browser Demo",
+    lede: "Pure browser Mandarin TTS: type Chinese text, run the real misaki frontend via Pyodide, then infer with ONNX Runtime Web — no server.",
+    label_lang: "Interface language",
+    opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
+    label_text: "Chinese text",
+    label_model: "Model",
+    opt_hybrid: "Hybrid INT8 (recommended)", opt_fp32: "FP32 (high fidelity)", opt_int8: "Plain INT8 (smallest)",
+    label_speed: "Speed: ",
+    label_modelurl: "Model URL",
+    btn_load: "Load model", btn_synth: "Generate & play", btn_download: "Download WAV",
+    status_initial: "Not loaded yet. \u201CLoad model\u201D boots Pyodide, installs the Chinese frontend, then loads the ONNX model.",
+    status_pyodide: "Loading Pyodide runtime (~12 MB)…",
+    status_install: "Installing Chinese frontend deps (misaki, wheels bundled with the demo)…",
+    status_override: "Applying polyphone / modern-word overrides…",
+    status_init: "Initializing misaki ZHG2P(version=\"1.1\")…",
+    status_model: "Downloading and loading model: {0}",
+    status_loaded: "Model and frontend loaded. Ready to generate audio.",
+    status_load_fail: "Load failed: {0}",
+    status_need_text: "Please enter Chinese text.",
+    status_gen_fail: "Generation failed: {0}",
+    status_done: "Generated. Play it or download the WAV.",
+    status_empty: "Nothing speakable (only punctuation or whitespace?).",
+    details_generated: "Generated {0} s of audio in {1} ms.",
+    label_phonemes: "Phonemes",
+    fmt_pinyin: "Pinyin (tone marks)", fmt_pinyin_num: "Pinyin (tone numbers)", fmt_bopomofo: "Zhuyin (Bopomofo)",
+    hint: "The frontend is the real misaki ZHG2P(version=\"1.1\") running in Pyodide — byte-identical to the Python package, including polyphone disambiguation. Dependency wheels are bundled with the demo (no PyPI at runtime). Models are hosted beside the page to avoid GitHub release CORS issues. Split any sentence over 512 phoneme tokens first.",
+    footer_text: "paradee-zh is an unofficial Mandarin derivative of Paradee. Teacher: ",
+  },
+};
+const LANGS = ["zh-CN", "zh-TW", "en"];
+
+function detectLang() {
+  const saved = localStorage.getItem("paradee-zh-lang");
+  if (saved && LANGS.includes(saved)) return saved;
+  const nav = navigator.language || "en";
+  if (/^zh/i.test(nav)) {
+    return /zh[-_](HK|MO|TW|Hant)/i.test(nav) ? "zh-TW" : "zh-CN";
+  }
+  return "en";
+}
+
+let currentLang = detectLang();
+let lastStatus = null; // {key, params, kind} or {raw, kind}
+let lastDetails = null; // {key, params}
+let lastRawParts = []; // raw misaki phoneme strings per sentence
 
 const textEl = document.querySelector("#text");
 const precisionEl = document.querySelector("#precision");
@@ -122,21 +258,130 @@ const audioEl = document.querySelector("#audio");
 const statusEl = document.querySelector("#status");
 const phonemesEl = document.querySelector("#phonemes");
 const detailsEl = document.querySelector("#details");
+const langEl = document.querySelector("#lang");
+const fmtEl = document.querySelector("#fmt");
 
-let py = null;
-let session = null;
-let vocab = null;
-let lastAudio = null;
-
-function setStatus(message, kind = "") {
-  statusEl.textContent = message;
-  statusEl.className = `status ${kind}`;
+function t(key, ...args) {
+  let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  args.forEach((a, i) => { s = s.split(`{${i}}`).join(String(a)); });
+  return s;
 }
 
-function updateModelUrl() {
-  modelUrlEl.value = `models/${MODEL_FILES[precisionEl.value]}`;
+function renderStatus() {
+  if (!lastStatus) { statusEl.textContent = ""; return; }
+  statusEl.textContent = lastStatus.raw !== undefined ? lastStatus.raw : t(lastStatus.key, ...(lastStatus.params || []));
+  statusEl.className = `status ${lastStatus.kind || ""}`;
+}
+function setStatus(key, params, kind = "") { lastStatus = { key, params, kind }; renderStatus(); }
+function setStatusRaw(raw, kind = "") { lastStatus = { raw, kind }; renderStatus(); }
+function setDetails(key, params) { lastDetails = { key, params }; detailsEl.textContent = t(key, ...params); }
+
+function applyLang() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[currentLang][key] !== undefined) el.textContent = I18N[currentLang][key];
+  });
+  document.title = t("doc_title");
+  document.documentElement.lang = currentLang;
+  langEl.value = currentLang;
+  renderStatus();
+  if (lastDetails) detailsEl.textContent = t(lastDetails.key, ...lastDetails.params);
+  renderPhonemes();
 }
 
+// --------------------------------------------- phoneme -> pinyin display ----
+// Reverse of misaki's ZH_MAP (symbol -> pinyin fragment), pinned to misaki 0.9.4.
+const REVERSE = {
+  "ㄅ":"b","ㄆ":"p","ㄇ":"m","ㄈ":"f","ㄉ":"d","ㄊ":"t","ㄋ":"n","ㄌ":"l",
+  "ㄍ":"g","ㄎ":"k","ㄏ":"h","ㄐ":"j","ㄑ":"q","ㄒ":"x","ㄓ":"zh","ㄔ":"ch",
+  "ㄕ":"sh","ㄖ":"r","ㄗ":"z","ㄘ":"c","ㄙ":"s","ㄚ":"a","ㄛ":"o","ㄜ":"e",
+  "ㄝ":"ie","ㄞ":"ai","ㄟ":"ei","ㄠ":"ao","ㄡ":"ou","ㄢ":"an","ㄣ":"en",
+  "ㄤ":"ang","ㄥ":"eng","ㄦ":"er","ㄧ":"i","ㄨ":"u","ㄩ":"v","ㄭ":"ii","十":"iii",
+  "月":"ve","压":"ia","言":"ian","阳":"iang","要":"iao","阴":"in","应":"ing",
+  "用":"iong","又":"iou","中":"ong","穵":"ua","外":"uai","万":"uan","王":"uang",
+  "为":"uei","文":"uen","瓮":"ueng","我":"uo","元":"van","云":"vn",
+};
+const INITIAL_SET = new Set("ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ".split(""));
+const PASSTHROUGH = new Set(";:,.!?/—…\"()“” 12345R".split(""));
+const MARKS = { a: "āáǎà", e: "ēéěè", o: "ōóǒò", i: "īíǐì", u: "ūúǔù", "ü": "ǖǘǚǜ" };
+
+function finalToStd(ft, ini) {
+  if (ft === "ii" || ft === "iii") return "i";
+  if (ft === "v" || ft === "ve" || ft === "van" || ft === "vn") {
+    const u = { v: "ü", ve: "üe", van: "üan", vn: "ün" }[ft];
+    if (ini === "j" || ini === "q" || ini === "x") return "u" + u.slice(1); // ju/que/xue…
+    if (ini === "") return u.length > 1 ? "yu" + u.slice(1) : "yu";          // yue/yuan/yun/yu
+    return u;                                                                // n/l keep ü
+  }
+  if (ft === "iou") return ini === "" ? "you" : "iu";
+  if (ft === "uei") return ini === "" ? "wei" : "ui";
+  if (ft === "uen") return ini === "" ? "wen" : "un";
+  if (ft === "ueng") return ini === "" ? "weng" : "ueng";
+  if (ft === "iong" && ini === "") return "yong";
+  if (ini === "") {
+    if (ft === "u") return "wu";
+    if (ft && ft[0] === "u") return "w" + ft.slice(1); // uo->wo, ua->wa…
+    if (ft && ft[0] === "i") return "y" + ft;          // i->yi, in->yin…
+  }
+  return ft;
+}
+
+function markTone(syl, tone) {
+  if (!tone || tone === 5 || tone === 0) return syl;
+  let idx = -1;
+  for (const v of ["a", "o", "e"]) { const i = syl.indexOf(v); if (i >= 0) { idx = i; break; } }
+  if (idx < 0 && syl.includes("iu")) idx = syl.indexOf("u", syl.indexOf("i"));
+  else if (idx < 0 && syl.includes("ui")) idx = syl.indexOf("i", syl.indexOf("u"));
+  if (idx < 0) { for (let i = syl.length - 1; i >= 0; i--) if ("iouü".includes(syl[i])) { idx = i; break; } }
+  if (idx < 0 || !MARKS[syl[idx]]) return syl;
+  return syl.slice(0, idx) + MARKS[syl[idx]][tone - 1] + syl.slice(idx + 1);
+}
+
+function renderSyllable(syms, tone, erhua, numbers) {
+  let ini = "", ft = "";
+  if (syms.length === 2 && INITIAL_SET.has(syms[0])) { ini = REVERSE[syms[0]]; ft = REVERSE[syms[1]]; }
+  else if (syms.length === 1) { ft = REVERSE[syms[0]]; }
+  else { ft = syms.map((c) => (REVERSE[c] !== undefined ? REVERSE[c] : c)).join(""); }
+  const base = ini + finalToStd(ft, ini);
+  let r;
+  if (numbers) r = tone >= 1 && tone <= 5 ? base + tone : base;
+  else r = markTone(base, tone);
+  if (erhua) r += "r";
+  return r;
+}
+
+// Convert a misaki phoneme string to the selected display format.
+function convertPhonemes(phon, fmt) {
+  if (fmt === "bopomofo") return phon;
+  const numbers = fmt === "pinyin-number";
+  const out = [];
+  let buf = [], erhua = false;
+  const flush = (tone) => {
+    if (!buf.length) return;
+    const r = renderSyllable(buf, tone, erhua, numbers);
+    if (r) out.push(r);
+    buf = []; erhua = false;
+  };
+  for (const c of phon) {
+    if (REVERSE[c] !== undefined && !PASSTHROUGH.has(c)) buf.push(c);
+    else if (c >= "1" && c <= "5") flush(Number(c));
+    else if (c === "R") erhua = true;
+    else if (c === "/") flush(null);
+    else if (c === "❓") { flush(null); out.push("❓"); }
+    else { flush(null); if (c.trim()) out.push(c); }
+  }
+  flush(null);
+  return out.join(" ").replace(/ ([,.!?;:])/g, "$1").replace(/\s+/g, " ").trim();
+}
+
+function renderPhonemes() {
+  const fmt = fmtEl.value;
+  phonemesEl.textContent = lastRawParts.length
+    ? lastRawParts.map((p) => convertPhonemes(p, fmt)).join("\n")
+    : "—";
+}
+
+// ------------------------------------------------------------- helpers ----
 // Port of paradee_zh/zh_sentence_split.py sentence_parts().
 function sentenceParts(text) {
   const END = new Set("。！？!?…");
@@ -144,19 +389,14 @@ function sentenceParts(text) {
   const source = String(text).trim();
   if (!source) return [];
   const parts = [];
-  let start = 0;
-  let index = 0;
+  let start = 0, index = 0;
   while (index < source.length) {
-    if (!END.has(source[index])) {
-      index += 1;
-      continue;
-    }
+    if (!END.has(source[index])) { index += 1; continue; }
     let end = index + 1;
     while (end < source.length && (END.has(source[end]) || CLOSE.has(source[end]))) end += 1;
     const part = source.slice(start, end).trim();
     if (part) parts.push(part);
-    start = end;
-    index = end;
+    start = end; index = end;
   }
   const tail = source.slice(start).trim();
   if (tail) parts.push(tail);
@@ -180,9 +420,7 @@ function chunkPhonemes(phonemes) {
 function encodeWav(samples) {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
-  const writeString = (offset, value) => {
-    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-  };
+  const writeString = (offset, value) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
   const byteRate = SAMPLE_RATE * 2;
   writeString(0, "RIFF");
   view.setUint32(4, 36 + samples.length * 2, true);
@@ -203,17 +441,30 @@ function encodeWav(samples) {
   return new Blob([buffer], { type: "audio/wav" });
 }
 
+// ------------------------------------------------------------- runtime ----
+let py = null, session = null, vocab = null, lastAudio = null;
+
 async function initG2P() {
-  setStatus("正在加载 Pyodide 运行时（约 12 MB）…");
+  setStatus("status_pyodide");
   py = await loadPyodide({ indexURL: PYODIDE_INDEX });
-  setStatus("正在安装中文前端依赖（misaki，wheel 随 demo 托管）…");
+  setStatus("status_install");
   await py.loadPackage("micropip");
   const wheelList = WHEELS.map((name) => `"pyodide-packages/${name}"`).join(", ");
   await py.runPythonAsync(`
 import micropip
 await micropip.install([${wheelList}])
 `);
-  setStatus("正在初始化 misaki ZHG2P(version='1.1')…");
+  setStatus("status_override");
+  const overrideJson = JSON.stringify(POLYPHONE_OVERRIDES);
+  await py.runPythonAsync(`
+import jieba
+from pypinyin import load_phrases_dict
+_ov = ${overrideJson}
+for _w, _r in _ov.items():
+    jieba.add_word(_w, freq=1000000)
+    load_phrases_dict({_w: [[_x] for _x in _r]})
+`);
+  setStatus("status_init");
   await py.runPythonAsync(`
 from misaki import zh as _misaki_zh
 _g2p = _misaki_zh.ZHG2P(version="1.1")
@@ -228,28 +479,24 @@ function phonemize(sentence) {
 async function loadAssets() {
   if (!vocab) {
     const response = await fetch("data/config.json");
-    if (!response.ok) throw new Error(`failed to load model config (${response.status})`);
+    if (!response.ok) throw new Error(`config.json (${response.status})`);
     vocab = (await response.json()).vocab;
   }
 }
 
 async function loadModel() {
-  loadBtn.disabled = true;
-  synthBtn.disabled = true;
+  loadBtn.disabled = true; synthBtn.disabled = true;
   try {
     if (!py) await initG2P();
     await loadAssets();
-    setStatus(`正在下载并加载模型：${modelUrlEl.value}`);
+    setStatus("status_model", [modelUrlEl.value]);
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-    session = await ort.InferenceSession.create(modelUrlEl.value, {
-      executionProviders: ["wasm"],
-      executionMode: "sequential",
-    });
+    session = await ort.InferenceSession.create(modelUrlEl.value, { executionProviders: ["wasm"], executionMode: "sequential" });
     synthBtn.disabled = false;
-    setStatus("模型与中文前端已加载，可以生成音频。", "ok");
+    setStatus("status_loaded", [], "ok");
   } catch (error) {
-    setStatus(`加载失败：${error.message}`, "error");
+    setStatus("status_load_fail", [error.message], "error");
   } finally {
     loadBtn.disabled = false;
   }
@@ -258,22 +505,18 @@ async function loadModel() {
 async function synthesize() {
   if (!session) return;
   const text = textEl.value.trim();
-  if (!text) {
-    setStatus("请输入中文文本。", "error");
-    return;
-  }
-  synthBtn.disabled = true;
-  downloadBtn.disabled = true;
+  if (!text) { setStatus("status_need_text", [], "error"); return; }
+  synthBtn.disabled = true; downloadBtn.disabled = true;
   try {
     const started = performance.now();
     const parts = sentenceParts(text);
     const waves = [];
-    const shownPhonemes = [];
+    lastRawParts = [];
     for (let index = 0; index < parts.length; index++) {
-      const phonemes = phonemize(parts[index]);
-      shownPhonemes.push(phonemes);
-      for (const chunk of chunkPhonemes(phonemes)) {
-        const ids = [...chunk].filter((char) => char in vocab).map((char) => vocab[char]);
+      const raw = phonemize(parts[index]);
+      lastRawParts.push(raw);
+      for (const chunk of chunkPhonemes(raw)) {
+        const ids = [...chunk].filter((c) => c in vocab).map((c) => vocab[c]);
         if (!ids.length) continue;
         const output = await session.run({
           input_ids: new ort.Tensor("int64", BigInt64Array.from([0, ...ids, 0], BigInt), [1, ids.length + 2]),
@@ -284,45 +527,52 @@ async function synthesize() {
         if (index !== parts.length - 1) waves.push(new Float32Array(300 * SAMPLE_RATE / 1000));
       }
     }
-    lastAudio = new Float32Array(waves.reduce((sum, wave) => sum + wave.length, 0));
-    if (!lastAudio.length) {
-      setStatus("没有可发音的内容（全是标点或空白？）。", "error");
-      return;
-    }
+    renderPhonemes();
+    lastAudio = new Float32Array(waves.reduce((sum, w) => sum + w.length, 0));
+    if (!lastAudio.length) { setStatus("status_empty", [], "error"); return; }
     let offset = 0;
-    for (const wave of waves) {
-      lastAudio.set(wave, offset);
-      offset += wave.length;
-    }
-    phonemesEl.textContent = shownPhonemes.join("\n");
-    detailsEl.textContent = `生成 ${(lastAudio.length / SAMPLE_RATE).toFixed(2)} 秒音频，耗时 ${(performance.now() - started).toFixed(0)} ms。`;
+    for (const w of waves) { lastAudio.set(w, offset); offset += w.length; }
+    setDetails("details_generated", [(lastAudio.length / SAMPLE_RATE).toFixed(2), (performance.now() - started).toFixed(0)]);
     const url = URL.createObjectURL(encodeWav(lastAudio));
     audioEl.src = url;
     await audioEl.play().catch(() => {});
     downloadBtn.disabled = false;
-    setStatus("已生成，可以播放或下载 WAV。", "ok");
+    setStatus("status_done", [], "ok");
   } catch (error) {
-    setStatus(`生成失败：${error.message}`, "error");
+    setStatus("status_gen_fail", [error.message], "error");
   } finally {
     synthBtn.disabled = false;
   }
 }
 
-precisionEl.addEventListener("change", updateModelUrl);
-speedEl.addEventListener("input", () => {
-  speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`;
-});
+// ------------------------------------------------------------- wiring ----
+precisionEl.addEventListener("change", () => { modelUrlEl.value = `models/${MODEL_FILES[precisionEl.value]}`; });
+speedEl.addEventListener("input", () => { speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`; });
 loadBtn.addEventListener("click", loadModel);
 synthBtn.addEventListener("click", synthesize);
 downloadBtn.addEventListener("click", () => {
   if (!lastAudio) return;
   const url = URL.createObjectURL(encodeWav(lastAudio));
   const link = document.createElement("a");
-  link.href = url;
-  link.download = "paradee-zh.wav";
-  link.click();
+  link.href = url; link.download = "paradee-zh.wav"; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+langEl.addEventListener("change", () => {
+  currentLang = langEl.value;
+  localStorage.setItem("paradee-zh-lang", currentLang);
+  applyLang();
+});
+fmtEl.addEventListener("change", () => {
+  localStorage.setItem("paradee-zh-fmt", fmtEl.value);
+  renderPhonemes();
+});
+
+// init
+fmtEl.value = localStorage.getItem("paradee-zh-fmt") || "pinyin";
+if (!["pinyin", "pinyin-number", "bopomofo"].includes(fmtEl.value)) fmtEl.value = "pinyin";
+speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`;
+lastStatus = { key: "status_initial", params: [], kind: "" };
+applyLang();
 </script>
 </body>
 </html>

@@ -62,6 +62,11 @@ ONNX 图接收的是 phoneme ID，不是汉字 codepoint。包内使用 misaki �
 `ZHG2P(version="1.1")`，输出注音符号加声调数字。分句会把收尾引号和重复
 标点保留在所属句子中，句子之间默认插入 300 ms 静默。
 
+由于 misaki 的词组词典（`pypinyin_dict`）是静态快照，少数现代复合词和多音字
+由 `paradee_zh/polyphone_overrides.py` 的 override 表校正，注音前注册到 jieba
+和 pypinyin（例如「空气炸锅」读 zhá 油炸义而非 zhà 炸弹义）。要修更多词，在
+该表里加条目即可。
+
 单个未切分的句子超过 512 个 phoneme tokens 会被拒绝；长文本请先按句子
 或语义切分。
 

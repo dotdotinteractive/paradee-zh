@@ -18,9 +18,11 @@ Kokoro v1.1-zh teacher data.
 
 ## Browser demo
 
-A pure browser demo is in [`demo/`](demo/). Serve that folder with any static
-file server and open it in a browser; it loads ONNX Runtime Web and the model
-from the GitHub release, then converts typed Chinese text to audio locally.
+A pure browser demo is in [`demo/`](demo/) and is also published at
+<https://dotdotinteractive.github.io/paradee-zh/>. Serve that folder with any
+static file server and open it in a browser; it boots Pyodide, runs the real
+misaki Chinese frontend in Python, then uses ONNX Runtime Web to convert typed
+Chinese text to audio locally — no backend.
 
 ## Quick start
 

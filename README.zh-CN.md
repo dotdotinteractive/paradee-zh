@@ -16,9 +16,10 @@ Paradee v1.3 权重出发，在 Kokoro v1.1-zh teacher 数据上微调得到。
 
 ## 浏览器 demo
 
-纯浏览器 demo 在 [`demo/`](demo/)。用任意静态服务器打开该目录即可：页面会
-在浏览器内加载 ONNX Runtime Web 和 GitHub Release 中的模型，把输入的中文
-直接合成为音频，不需要后端。
+纯浏览器 demo 在 [`demo/`](demo/)，也已发布在
+<https://dotdotinteractive.github.io/paradee-zh/>。用任意静态服务器打开该目录
+即可：页面启动 Pyodide，在浏览器内用真正的 misaki 中文前端（Python）注音，
+再用 ONNX Runtime Web 把输入的中文直接合成为音频，不需要后端。
 
 ## 快速开始
 

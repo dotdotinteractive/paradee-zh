@@ -37,7 +37,7 @@
 <main>
   <header>
     <h1>paradee-zh</h1>
-    <p class="lede">Pure browser Mandarin TTS: type Chinese text, load the ONNX model in your browser, and listen without a server.</p>
+    <p class="lede">纯浏览器普通话 TTS：输入中文，浏览器内用 Pyodide 跑 misaki 中文前端 + ONNX Runtime Web 推理模型，无需服务器。</p>
   </header>
 
   <section class="card">
@@ -69,14 +69,14 @@
     </div>
 
     <audio id="audio" controls></audio>
-    <div id="status" class="status" role="status">尚未加载模型。</div>
+    <div id="status" class="status" role="status">尚未加载。点击「加载模型」会先启动 Pyodide 并安装中文前端，再加载 ONNX 模型。</div>
 
     <div class="meta">
       <strong>Phonemes</strong>
       <div id="phonemes" class="phonemes">—</div>
       <div id="details">—</div>
     </div>
-    <p class="hint">模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题；中文前端在浏览器内完成注音转换。单句超过 512 个 phoneme tokens 时请先分句。</p>
+    <p class="hint">中文前端是 Pyodide 里运行的真正 misaki <code>ZHG2P(version="1.1")</code>，与 Python 包逐字一致（含多音字消歧）；依赖 wheel 已随 demo 托管，不走 PyPI。模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题。单句超过 512 个 phoneme tokens 时请先分句。</p>
   </section>
 
   <footer>
@@ -87,10 +87,23 @@
 
 <script type="module">
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/ort.min.mjs";
-import { phonemize, phonemeIds, sentenceParts } from "./g2p.js";
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.mjs";
 
 const SAMPLE_RATE = 24000;
 const MAX_PHONEMES = 512;
+const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.28.3/full/";
+// Pure-Python wheels bundled in pyodide-packages/ so the demo never touches PyPI.
+// jieba is a hand-built pure-Python wheel (jieba on PyPI is sdist-only).
+const WHEELS = [
+  "jieba-0.42.1-py3-none-any.whl",
+  "misaki-0.9.4-py3-none-any.whl",
+  "pypinyin-0.56.0-py2.py3-none-any.whl",
+  "pypinyin_dict-0.9.0-py2.py3-none-any.whl",
+  "cn2an-0.5.24-py3-none-any.whl",
+  "addict-2.4.0-py3-none-any.whl",
+  "ordered_set-4.1.0-py3-none-any.whl",
+  "proces-0.1.7-py3-none-any.whl",
+];
 const MODEL_FILES = {
   hybrid: "paradee_int8_hybrid.onnx",
   fp32: "paradee.onnx",
@@ -110,8 +123,8 @@ const statusEl = document.querySelector("#status");
 const phonemesEl = document.querySelector("#phonemes");
 const detailsEl = document.querySelector("#details");
 
+let py = null;
 let session = null;
-let dictionary = null;
 let vocab = null;
 let lastAudio = null;
 
@@ -122,6 +135,32 @@ function setStatus(message, kind = "") {
 
 function updateModelUrl() {
   modelUrlEl.value = `models/${MODEL_FILES[precisionEl.value]}`;
+}
+
+// Port of paradee_zh/zh_sentence_split.py sentence_parts().
+function sentenceParts(text) {
+  const END = new Set("。！？!?…");
+  const CLOSE = new Set("”’\"'」』）)]〉》");
+  const source = String(text).trim();
+  if (!source) return [];
+  const parts = [];
+  let start = 0;
+  let index = 0;
+  while (index < source.length) {
+    if (!END.has(source[index])) {
+      index += 1;
+      continue;
+    }
+    let end = index + 1;
+    while (end < source.length && (END.has(source[end]) || CLOSE.has(source[end]))) end += 1;
+    const part = source.slice(start, end).trim();
+    if (part) parts.push(part);
+    start = end;
+    index = end;
+  }
+  const tail = source.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts.length ? parts : [source];
 }
 
 function chunkPhonemes(phonemes) {
@@ -164,12 +203,29 @@ function encodeWav(samples) {
   return new Blob([buffer], { type: "audio/wav" });
 }
 
+async function initG2P() {
+  setStatus("正在加载 Pyodide 运行时（约 12 MB）…");
+  py = await loadPyodide({ indexURL: PYODIDE_INDEX });
+  setStatus("正在安装中文前端依赖（misaki，wheel 随 demo 托管）…");
+  await py.loadPackage("micropip");
+  const wheelList = WHEELS.map((name) => `"pyodide-packages/${name}"`).join(", ");
+  await py.runPythonAsync(`
+import micropip
+await micropip.install([${wheelList}])
+`);
+  setStatus("正在初始化 misaki ZHG2P(version='1.1')…");
+  await py.runPythonAsync(`
+from misaki import zh as _misaki_zh
+_g2p = _misaki_zh.ZHG2P(version="1.1")
+`);
+}
+
+function phonemize(sentence) {
+  py.globals.set("sentence_text", sentence);
+  return py.runPython(`_g2p(sentence_text)[0]`);
+}
+
 async function loadAssets() {
-  if (!dictionary) {
-    const response = await fetch("data/g2p_dict.json");
-    if (!response.ok) throw new Error(`failed to load G2P dictionary (${response.status})`);
-    dictionary = await response.json();
-  }
   if (!vocab) {
     const response = await fetch("data/config.json");
     if (!response.ok) throw new Error(`failed to load model config (${response.status})`);
@@ -181,17 +237,17 @@ async function loadModel() {
   loadBtn.disabled = true;
   synthBtn.disabled = true;
   try {
-    setStatus("正在加载 ONNX Runtime Web 与中文前端…");
+    if (!py) await initG2P();
     await loadAssets();
+    setStatus(`正在下载并加载模型：${modelUrlEl.value}`);
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/";
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-    setStatus(`正在下载并加载模型：${modelUrlEl.value}`);
     session = await ort.InferenceSession.create(modelUrlEl.value, {
       executionProviders: ["wasm"],
       executionMode: "sequential",
     });
     synthBtn.disabled = false;
-    setStatus("模型已加载，可以生成音频。", "ok");
+    setStatus("模型与中文前端已加载，可以生成音频。", "ok");
   } catch (error) {
     setStatus(`加载失败：${error.message}`, "error");
   } finally {
@@ -214,12 +270,13 @@ async function synthesize() {
     const waves = [];
     const shownPhonemes = [];
     for (let index = 0; index < parts.length; index++) {
-      const phonemes = phonemize(parts[index], dictionary);
+      const phonemes = phonemize(parts[index]);
       shownPhonemes.push(phonemes);
       for (const chunk of chunkPhonemes(phonemes)) {
-        const ids = phonemeIds(chunk, vocab);
+        const ids = [...chunk].filter((char) => char in vocab).map((char) => vocab[char]);
+        if (!ids.length) continue;
         const output = await session.run({
-          input_ids: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+          input_ids: new ort.Tensor("int64", BigInt64Array.from([0, ...ids, 0], BigInt), [1, ids.length + 2]),
           speed: new ort.Tensor("float32", new Float32Array([Number(speedEl.value)]), [1]),
           voice: new ort.Tensor("int64", BigInt64Array.from([0n]), [1]),
         });
@@ -228,6 +285,10 @@ async function synthesize() {
       }
     }
     lastAudio = new Float32Array(waves.reduce((sum, wave) => sum + wave.length, 0));
+    if (!lastAudio.length) {
+      setStatus("没有可发音的内容（全是标点或空白？）。", "error");
+      return;
+    }
     let offset = 0;
     for (const wave of waves) {
       lastAudio.set(wave, offset);

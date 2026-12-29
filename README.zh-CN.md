@@ -18,8 +18,9 @@ Paradee v1.3 权重出发，在 Kokoro v1.1-zh teacher 数据上微调得到。
 
 纯浏览器 demo 在 [`demo/`](demo/)，也已发布在
 <https://dotdotinteractive.github.io/paradee-zh/>。用任意静态服务器打开该目录
-即可：页面启动 Pyodide，在浏览器内用真正的 misaki 中文前端（Python）注音，
-再用 ONNX Runtime Web 把输入的中文直接合成为音频，不需要后端。
+即可：页面启动 Pyodide，安装 `paradee_zh` wheel（与桌面 worker 加载的是同一份
+产物：misaki 前端加多音字 override 表），再用 ONNX Runtime Web 把输入的中文
+直接合成为音频，不需要后端。
 
 ## 快速开始
 
@@ -82,7 +83,8 @@ misaki 的词组词典（`pypinyin_dict`）是静态快照，加载时会覆盖 
  条目（仿佛/切身/爆炸/倒水/活塞/差不多/脊椎/耶稣/勒紧/葛藤）优先级不变。
 
 在 `ZHG2P()` 构造之后应用（构造会重跑 `large_pinyin.load()` 覆盖词组条目），
-`phonemize()` 已处理。要修更多词，在该表里加条目即可。
+`paradee_zh/g2p.py` 持有这个顺序，`phonemize()` 经由它调用。要修更多词，在该表里
+加条目，然后重跑 `tools/release_frontend.py` 刷新 demo wheel。
 
 单个未切分的句子超过 512 个 phoneme tokens 会被拒绝；长文本请先按句子
 或语义切分。

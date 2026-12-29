@@ -20,9 +20,10 @@ Kokoro v1.1-zh teacher data.
 
 A pure browser demo is in [`demo/`](demo/) and is also published at
 <https://dotdotinteractive.github.io/paradee-zh/>. Serve that folder with any
-static file server and open it in a browser; it boots Pyodide, runs the real
-misaki Chinese frontend in Python, then uses ONNX Runtime Web to convert typed
-Chinese text to audio locally — no backend.
+static file server and open it in a browser; it boots Pyodide, installs the
+`paradee_zh` wheel (the same artifact the desktop worker loads: misaki
+frontend plus the curated polyphone overrides), then uses ONNX Runtime Web to
+convert typed Chinese text to audio locally — no backend.
 
 ## Quick start
 
@@ -96,8 +97,9 @@ corrects the frontend; it was validated against the CPP polyphone benchmark
   倒水/活塞/差不多/脊椎/耶稣/勒紧/葛藤) keep priority.
 
 Applied after `ZHG2P()` construction (construction re-runs
-`large_pinyin.load()`, which overwrites phrase entries); `phonemize()`
-handles this. Add entries to fix more words.
+`large_pinyin.load()`, which overwrites phrase entries); `paradee_zh/g2p.py`
+owns this ordering and `phonemize()` goes through it. Add entries to fix more
+words, then re-run `tools/release_frontend.py` to refresh the demo wheel.
 
 Single unsplit sentences longer than 512 phoneme tokens are rejected. Split
 long text before calling the model.

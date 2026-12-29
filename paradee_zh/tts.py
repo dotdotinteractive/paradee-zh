@@ -90,7 +90,6 @@ class Paradee:
         if not self.model_path.is_file():
             raise FileNotFoundError(f"ONNX model not found: {self.model_path}")
         self._vocab = self._load_vocab()
-        self._g2p = None
         self._session = None
         self._duration_session = None
         self._has_voice_input = None
@@ -156,23 +155,12 @@ class Paradee:
             )
         return self._duration_session
 
-    def _g2p_instance(self):
-        if self._g2p is None:
-            from misaki import zh
-
-            self._g2p = zh.ZHG2P(version="1.1")
-            # Layer curated overrides on top of the (now fully initialized)
-            # misaki frontend so they win over any large_pinyin entry.
-            from .polyphone_overrides import apply_overrides
-
-            apply_overrides()
-        return self._g2p
-
     def phonemize(self, text: str) -> str:
         """Convert Mandarin text to the model's Bopomofo/tone phoneme string."""
 
-        phonemes, _ = self._g2p_instance()(text)
-        return phonemes
+        from .g2p import phonemize
+
+        return phonemize(text)
 
     def _ids(self, phonemes: str) -> np.ndarray:
         ids = [self._vocab[char] for char in phonemes if char in self._vocab]

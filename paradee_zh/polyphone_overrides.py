@@ -44,7 +44,9 @@ covers all of them:
 The table also pins common words that no dictionary covers — surfaced by the
 benchmark and user testing: purpose-为 (为纪念/为庆祝/为保证 … -> wèi), pour-倒
 (倒入/倒掉/倒出 … -> dào), the open numeral-只 classifier class (两只/三只/…/
-万只 -> zhī, while 只 solo stays zhǐ for 只需), and rare names (累迁, 麦格塞塞).
+万只 -> zhī, while 只 solo stays zhǐ for 只需), volume-citation 卷 (《归潜志》
+卷十二-style 卷N / 第N卷 -> juàn, while roll senses stay juǎn), and rare names
+(累迁, 麦格塞塞).
 
 Ordering matters: ``ZHG2P()`` construction runs ``large_pinyin.load()``,
 which overwrites phrase entries, so call :func:`apply_overrides` *after*
@@ -295,7 +297,65 @@ POLYPHONE_OVERRIDES: dict[str, list[str]] = {
     "掸子把": ["dan3", "zi5", "ba4"],
     # --- 卷 juàn (volume) / juǎn (roll) ---
     "卷一": ["juan4", "yi1"],
+    # 卷+N citations (《X》卷N): large_pinyin ships no 卷+numeral entries, so
+    # the juǎn ("roll") single-char default wins — surfaced by the user report
+    # （元刘祁《归潜志》卷十二）reading juǎn shí èr. Pin the realistic citation
+    # range, same approach as the 只 classifier class; numbers above the pins
+    # compose off them (卷三十五 -> 卷三十+五, verified). 卷+百/千 combos lose
+    # the jieba DP race to the number word and stay out of range.
+    "卷二": ["juan4", "er4"],
+    "卷三": ["juan4", "san1"],
+    "卷四": ["juan4", "si4"],
+    "卷五": ["juan4", "wu3"],
+    "卷六": ["juan4", "liu4"],
+    "卷七": ["juan4", "qi1"],
+    "卷八": ["juan4", "ba1"],
+    "卷九": ["juan4", "jiu3"],
+    "卷十": ["juan4", "shi2"],
+    "卷十一": ["juan4", "shi2", "yi1"],
+    "卷十二": ["juan4", "shi2", "er4"],
+    "卷十三": ["juan4", "shi2", "san1"],
+    "卷十四": ["juan4", "shi2", "si4"],
+    "卷十五": ["juan4", "shi2", "wu3"],
+    "卷十六": ["juan4", "shi2", "liu4"],
+    "卷十七": ["juan4", "shi2", "qi1"],
+    "卷十八": ["juan4", "shi2", "ba1"],
+    "卷十九": ["juan4", "shi2", "jiu3"],
+    "卷二十": ["juan4", "er4", "shi2"],
+    "卷三十": ["juan4", "san1", "shi2"],
+    "卷四十": ["juan4", "si4", "shi2"],
+    "卷五十": ["juan4", "wu3", "shi2"],
+    "卷六十": ["juan4", "liu4", "shi2"],
+    "卷七十": ["juan4", "qi1", "shi2"],
+    "卷八十": ["juan4", "ba1", "shi2"],
+    "卷九十": ["juan4", "jiu3", "shi2"],
+    # 卷+positional (classical division markers of a book)
+    "卷上": ["juan4", "shang4"],
+    "卷中": ["juan4", "zhong1"],
+    "卷下": ["juan4", "xia4"],
+    "卷末": ["juan4", "mo4"],
+    "卷首": ["juan4", "shou3"],
     "第一卷": ["di4", "yi1", "juan4"],
+    # 第N卷 (modern ordinal citations), same juàn class as 卷N above
+    "第二卷": ["di4", "er4", "juan4"],
+    "第三卷": ["di4", "san1", "juan4"],
+    "第四卷": ["di4", "si4", "juan4"],
+    "第五卷": ["di4", "wu3", "juan4"],
+    "第六卷": ["di4", "liu4", "juan4"],
+    "第七卷": ["di4", "qi1", "juan4"],
+    "第八卷": ["di4", "ba1", "juan4"],
+    "第九卷": ["di4", "jiu3", "juan4"],
+    "第十卷": ["di4", "shi2", "juan4"],
+    "第十一卷": ["di4", "shi2", "yi1", "juan4"],
+    "第十二卷": ["di4", "shi2", "er4", "juan4"],
+    "第十三卷": ["di4", "shi2", "san1", "juan4"],
+    "第十四卷": ["di4", "shi2", "si4", "juan4"],
+    "第十五卷": ["di4", "shi2", "wu3", "juan4"],
+    "第十六卷": ["di4", "shi2", "liu4", "juan4"],
+    "第十七卷": ["di4", "shi2", "qi1", "juan4"],
+    "第十八卷": ["di4", "shi2", "ba1", "juan4"],
+    "第十九卷": ["di4", "shi2", "jiu3", "juan4"],
+    "第二十卷": ["di4", "er4", "shi2", "juan4"],
     "上卷": ["shang4", "juan4"],
     "十万卷": ["shi2", "wan4", "juan4"],
     "查卷": ["cha2", "juan4"],  # exam paper (juàn)
@@ -1001,7 +1061,7 @@ def apply_overrides() -> None:
     # pypinyin phrase-dict format: one single-reading list per character.
     # One batched call: every load_* call retrains pypinyin's segmenter
     # (mmseg.retrain, ~60 ms per call in CPython), so a per-entry loop here
-    # would retrain once per word — 592 entries used to take ~39 s.
+    # would retrain once per word — a per-entry loop used to cost ~39 s.
     load_phrases_dict(
         {word: [[reading] for reading in readings]
          for word, readings in POLYPHONE_OVERRIDES.items()}

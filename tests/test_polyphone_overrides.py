@@ -229,6 +229,41 @@ def test_zhi_classifier_reads_zhi_not_only():
     assert _rd("只见") == "zhi3jian4"
 
 
+def test_juan_volume_citations_read_juan4():
+    # 卷 as "volume" in book citations reads juàn (4th tone); the juǎn
+    # single-char default is the roll/verb sense. large_pinyin ships no
+    # 卷+numeral entries — surfaced by the user report
+    # （元刘祁《归潜志》卷十二）reading juǎn shí èr. Pinned range mirrors
+    # the 只 classifier class; larger numbers compose off the pins.
+    _g2p()
+    assert _rd("卷二") == "juan4er4"
+    assert _rd("卷十") == "juan4shi2"
+    assert _rd("卷十一") == "juan4shi2yi1"
+    assert _rd("卷十二") == "juan4shi2er4"
+    assert _rd("卷二十") == "juan4er4shi2"
+    assert _rd("卷三十五") == "juan4san1shi2wu3"  # composed via the 卷三十 pin
+    assert _rd("卷上") == "juan4shang4"
+    assert _rd("卷末") == "juan4mo4"
+    # modern 第N卷 pattern, same class
+    assert _rd("第二卷") == "di4er4juan4"
+    assert _rd("第十二卷") == "di4shi2er4juan4"
+    assert _rd("第二十卷") == "di4er4shi2juan4"
+    # the reported citation end to end through misaki (卷十二 = juàn)
+    assert "ㄐ元4" in _g2p()("（元刘祁《归潜志》卷十二）")[0]
+    # zero collateral: roll/verb/measure senses keep juǎn
+    assert _rd("卷起来") == "juan3qi3lai2"
+    assert _rd("卷土重来") == "juan3tu3chong2lai2"
+    assert _rd("内卷") == "nei4juan3"
+    assert _rd("花卷") == "hua1juan3"
+    assert _rd("铺盖卷") == "pu1gai4juan3"
+    assert _rd("这卷纸") == "zhe4juan3zhi3"
+    # noun senses that were already correct keep juàn
+    assert _rd("卷宗") == "juan4zong1"
+    assert _rd("开卷") == "kai1juan4"
+    assert _rd("第一卷") == "di4yi1juan4"
+    assert _rd("上卷") == "shang4juan4"
+
+
 def test_jieba_split_words_pinned_so_entry_is_used():
     # large_pinyin entries are correct but jieba splits the word, so the entry
     # is never consulted and the solo fallback wins; add_word pins the token.

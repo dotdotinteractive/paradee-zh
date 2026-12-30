@@ -49,8 +49,8 @@ PARADEE_ZH_MODEL=/path/to/paradee_int8_hybrid.onnx uv run pytest -q
 ```
 
 不传 `--model-path` 时，包会从 `v1.0.0` GitHub Release 下载选定的 ONNX
-模型并校验 SHA-256。Hugging Face 版本计划稍后上传，Release 资产已经可以
-让包在那之前直接使用。
+模型并校验 SHA-256；同一批文件也已发布在
+[Hugging Face · Killea2/paradee-zh](https://huggingface.co/Killea2/paradee-zh)。
 
 ## Python API
 
@@ -142,10 +142,10 @@ misaki 的词组词典（`pypinyin_dict`）是静态快照，加载时会覆盖 
 | [`paradee.onnx`](https://github.com/dotdotinteractive/paradee-zh/releases/download/v1.0.0/paradee.onnx) | 34.78 MB | FP32 参考 / 高保真 |
 | [`paradee_int8.onnx`](https://github.com/dotdotinteractive/paradee-zh/releases/download/v1.0.0/paradee_int8.onnx) | 8.46 MB | 最小体积；0.8x 时长门未过 |
 
-源码与模型发布都在 [GitHub repo](https://github.com/dotdotinteractive/paradee-zh)：
-模型文件挂 `v1.0.0` Release 资产（上表为直链），Hugging Face 上传计划稍后，
-当前以 Release 为准。包内已附带 `paradee_zh/config.json`，其中包含 vocab
-和音色配置。
+源码在 [GitHub repo](https://github.com/dotdotinteractive/paradee-zh)。模型文件
+上表为 `v1.0.0` Release 直链，同一批文件也发布在
+[Hugging Face · Killea2/paradee-zh](https://huggingface.co/Killea2/paradee-zh)
+（附模型卡）。包内已附带 `paradee_zh/config.json`，其中包含 vocab 和音色配置。
 
 ## 质量
 
@@ -242,8 +242,8 @@ PARADEE_ZH_MODEL=/path/to/paradee_int8_hybrid.onnx uv run pytest -q
 ```
 
 The first run without `--model-path` downloads the selected ONNX model from
-the `v1.0.0` GitHub release and verifies its SHA-256 checksum. A Hugging Face
-upload is planned; the release assets make the package usable before then.
+the `v1.0.0` GitHub release and verifies its SHA-256 checksum. The same files
+are also published on [Hugging Face · Killea2/paradee-zh](https://huggingface.co/Killea2/paradee-zh).
 
 ### Python API
 
@@ -357,10 +357,11 @@ long text before calling the model.
 | [`paradee.onnx`](https://github.com/dotdotinteractive/paradee-zh/releases/download/v1.0.0/paradee.onnx) | 34.78 MB | FP32 reference / high fidelity |
 | [`paradee_int8.onnx`](https://github.com/dotdotinteractive/paradee-zh/releases/download/v1.0.0/paradee_int8.onnx) | 8.46 MB | Smallest; duration gate failed at `0.8x` |
 
-Source and model releases live on the [GitHub repo](https://github.com/dotdotinteractive/paradee-zh):
-the artifacts are `v1.0.0` release assets (direct links above); a Hugging
-Face upload is planned — use the release until then. The vocabulary and
-voice configuration used by the package is bundled in `paradee_zh/config.json`.
+Source lives on the [GitHub repo](https://github.com/dotdotinteractive/paradee-zh);
+the artifacts are `v1.0.0` release assets (direct links above) and are also
+published on [Hugging Face · Killea2/paradee-zh](https://huggingface.co/Killea2/paradee-zh)
+with a model card. The vocabulary and voice configuration used by the package
+is bundled in `paradee_zh/config.json`.
 
 ### Quality
 

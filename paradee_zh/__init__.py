@@ -14,11 +14,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from .g2p import phonemize
+from .g2p import phonemize, warmup
 
-__all__ = ["MAX_PHONEMES", "SAMPLE_RATE", "Paradee", "phonemize", "__version__"]
+__all__ = ["MAX_PHONEMES", "SAMPLE_RATE", "Paradee", "phonemize", "warmup", "__version__"]
 
-__version__ = "1.0.1"
+__version__ = "1.0.3"
 
 _LAZY_INFERENCE_ATTRS = ("MAX_PHONEMES", "SAMPLE_RATE", "Paradee")
 

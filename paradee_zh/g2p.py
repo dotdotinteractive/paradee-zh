@@ -1,4 +1,5 @@
-"""Text-to-phoneme frontend: misaki ZHG2P + the curated polyphone overrides.
+"""Text-to-phoneme frontend: misaki ZHG2P + the curated polyphone overrides
++ the lexicon-backed English-span resolver for mixed text (en_span).
 
 Kept dependency-light — ``misaki`` (and the jieba/pypinyin layer behind it)
 are imported lazily — so one module backs every consumer:
@@ -25,7 +26,13 @@ def frontend():
     if _g2p is None:
         from misaki import zh
 
-        _g2p = zh.ZHG2P(version="1.1")
+        # English spans inside Mandarin text resolve through the bundled
+        # Kokoro lexicons (en_span) instead of misaki.en's spacy stack —
+        # without an en_callable the frontend marks them ❓ and the model
+        # silently drops them.
+        from .en_span import en_to_phonemes
+
+        _g2p = zh.ZHG2P(version="1.1", en_callable=en_to_phonemes)
         from .polyphone_overrides import apply_overrides
 
         apply_overrides()
@@ -40,3 +47,20 @@ def phonemize(text: str) -> str:
     the JS sides (demo page, desktop worker) own them today.
     """
     return frontend()(text)[0]
+
+
+def warmup() -> None:
+    """Snapshot-complete warm-up: run the frontend once and preload the
+    English-span caches.
+
+    The desktop worker takes a Memory Snapshot after its warm-up; the
+    snapshot carries the Python heap (frontend state, jieba dictionary,
+    lexicon dicts) but not the MEMFS files package loading extracted, so
+    every runtime data read must happen *before* the snapshot is taken.
+    Browser/CLI consumers warm up with plain ``phonemize`` instead — they
+    keep the filesystem and gain nothing from the preload.
+    """
+    phonemize("你好")
+    from .en_span import preload
+
+    preload()

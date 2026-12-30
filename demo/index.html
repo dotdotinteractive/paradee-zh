@@ -51,13 +51,14 @@
     .hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
     footer { margin-top: 18px; color: var(--muted); font-size: 14px; }
     .poly-badge { display: inline-block; margin: 10px 0 0; padding: 4px 10px; border: 1px solid #cfdffb; border-radius: 999px; background: #eef4ff; color: var(--accent); font-size: 13px; font-weight: 650; }
-    .ad { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(23, 32, 42, .06); }
-    .ad > a:first-child { flex: none; line-height: 0; }
+    .ad { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(23, 32, 42, .06); color: inherit; text-decoration: none; }
+    .ad:hover { border-color: var(--accent); }
+    .ad > img { flex: none; }
     .ad img { border-radius: 10px; }
     .ad-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .ad-text strong { font-size: 15px; }
     .ad-text span { color: var(--muted); font-size: 13.5px; }
-    .ad-cta { flex: none; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 650; text-decoration: none; }
+    .ad-cta { flex: none; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 650; }
     .ad-cta:hover { filter: brightness(1.1); }
     @media (max-width: 560px) { .ad { flex-wrap: wrap; } .ad-cta { width: 100%; text-align: center; } }
   </style>
@@ -141,14 +142,14 @@
     <p class="hint" data-i18n="hint"></p>
   </section>
 
-  <aside class="ad" aria-label="VocabDict">
-    <a href="https://vocabplayer.com/download" target="_blank" rel="noopener"><img src="vocabdict-icon.png" width="44" height="44" alt="VocabDict"></a>
+  <a class="ad" href="https://vocabplayer.com/download" target="_blank" rel="noopener" aria-label="VocabDict">
+    <img src="vocabdict-icon.png" width="44" height="44" alt="VocabDict">
     <div class="ad-text">
       <strong data-i18n="ad_title"></strong>
       <span data-i18n="ad_body"></span>
     </div>
-    <a class="ad-cta" href="https://vocabplayer.com/download" target="_blank" rel="noopener" data-i18n="ad_cta"></a>
-  </aside>
+    <span class="ad-cta" data-i18n="ad_cta"></span>
+  </a>
 
   <footer>
     <span data-i18n="footer_text_pre"></span><a href="https://github.com/sahilmahendrakar/paradee">Paradee</a><span data-i18n="footer_text_post"></span>

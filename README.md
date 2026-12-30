@@ -183,7 +183,7 @@ attribution、评估提示、脚本和指标已包含。
 
 Teacher 模型只用于训练和评估，不包含在 ONNX 模型中。
 
-> <a href="https://vocabplayer.com/download"><img src="assets/vocabdict-icon.png" width="44" alt="VocabDict"></a> **[VocabDict](https://vocabplayer.com/download)** —— 查词、背单词、雅思词汇音频训练，桌面 / 移动 / 浏览器全平台离线使用；内置中文词典的发音由 paradee-zh 驱动，多音字也读得准。**[免费下载 →](https://vocabplayer.com/download)**
+> <a href="https://vocabplayer.com/download"><img src="assets/vocabdict-icon.png" width="44" alt="VocabDict"> **VocabDict** —— 查词、背单词、雅思词汇音频训练，桌面 / 移动 / 浏览器全平台离线使用；内置中文词典的发音由 paradee-zh 驱动，多音字也读得准。**免费下载 →**</a>
 
 ---
 
@@ -414,4 +414,4 @@ attribution is in `data/zh_tatoeba_attribution_v3.jsonl` and summarized in
 The teacher model is used only for training and evaluation; it is not bundled
 in the ONNX model.
 
-> <a href="https://vocabplayer.com/download"><img src="assets/vocabdict-icon.png" width="44" alt="VocabDict"></a> **[VocabDict](https://vocabplayer.com/download)** — look up words, drill vocabulary, and train IELTS audio offline on desktop, mobile, and browser; built-in Chinese dictionary pronunciation is powered by paradee-zh, polyphones read right too. **[Free download →](https://vocabplayer.com/download)**
+> <a href="https://vocabplayer.com/download"><img src="assets/vocabdict-icon.png" width="44" alt="VocabDict"> **VocabDict** — look up words, drill vocabulary, and train IELTS audio offline on desktop, mobile, and browser; built-in Chinese dictionary pronunciation is powered by paradee-zh, polyphones read right too. **Free download →**</a>

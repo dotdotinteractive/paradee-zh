@@ -44,7 +44,7 @@ runs the real misaki Chinese frontend inside the browser:
   the player turns any click into a generate request; it disappears once
   audio exists and the native controls take over.
 - **VocabDict banner**: a small ad card above the footer (bottom of the
-  page) links to
+  page) — the whole card is one link to
   [VocabDict](https://vocabplayer.com/download) — the dictionary whose
   built-in Chinese pronunciation paradee-zh powers — in all three
   languages, with a download link.

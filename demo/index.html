@@ -144,6 +144,9 @@
   <footer>
     <span data-i18n="footer_text_pre"></span><a href="https://github.com/sahilmahendrakar/paradee">Paradee</a><span data-i18n="footer_text_post"></span>
     <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">hexgrad/Kokoro-82M-v1.1-zh</a>
+    <br />
+    <span data-i18n="footer_source_label"></span>: <a href="https://github.com/dotdotinteractive/paradee-zh">paradee-zh</a>
+    · <span data-i18n="footer_model_label"></span>: <a href="https://github.com/dotdotinteractive/paradee-zh/releases/tag/v1.0.0">v1.0.0</a>
   </footer>
 </main>
 
@@ -210,6 +213,7 @@ const I18N = {
     fmt_pinyin: "拼音（声调符号）", fmt_pinyin_num: "拼音（数字）", fmt_bopomofo: "注音",
     hint: "中文前端是 Pyodide 里运行的真正 misaki ZHG2P(version=\"1.1\")，与 Python 包逐字一致（含多音字消歧）；依赖 wheel 已随 demo 托管，不走 PyPI。模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题。单句超过 512 个 phoneme tokens 时请先分句。",
     footer_text_pre: "paradee-zh 是 ", footer_text_post: " 的非官方普通话衍生版。Teacher：",
+    footer_source_label: "源码", footer_model_label: "模型文件（GitHub Release）",
   },
   "zh-TW": {
     doc_title: "paradee-zh · 純瀏覽器 Demo",
@@ -246,6 +250,7 @@ const I18N = {
     fmt_pinyin: "拼音（聲調符號）", fmt_pinyin_num: "拼音（數字）", fmt_bopomofo: "注音",
     hint: "中文前端是 Pyodide 裡執行的真正 misaki ZHG2P(version=\"1.1\")，與 Python 包逐字一致（含多音字消歧）；依賴 wheel 已隨 demo 託管，不走 PyPI。模型隨 demo 一同託管，避免 GitHub Release 直連的 CORS 問題。單句超過 512 個 phoneme tokens 時請先分句。",
     footer_text_pre: "paradee-zh 是 ", footer_text_post: " 的非官方普通話衍生版。Teacher：",
+    footer_source_label: "原始碼", footer_model_label: "模型檔案（GitHub Release）",
   },
   en: {
     doc_title: "paradee-zh · Pure Browser Demo",
@@ -282,6 +287,7 @@ const I18N = {
     fmt_pinyin: "Pinyin (tone marks)", fmt_pinyin_num: "Pinyin (tone numbers)", fmt_bopomofo: "Zhuyin (Bopomofo)",
     hint: "The frontend is the real misaki ZHG2P(version=\"1.1\") running in Pyodide — byte-identical to the Python package, including polyphone disambiguation. Dependency wheels are bundled with the demo (no PyPI at runtime). Models are hosted beside the page to avoid GitHub release CORS issues. Split any sentence over 512 phoneme tokens first.",
     footer_text_pre: "paradee-zh is an unofficial Mandarin derivative of ", footer_text_post: ". Teacher: ",
+    footer_source_label: "Source", footer_model_label: "Model files (GitHub Release)",
   },
 };
 const LANGS = ["zh-CN", "zh-TW", "en"];

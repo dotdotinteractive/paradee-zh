@@ -44,6 +44,16 @@
     audio { width: 100%; margin-top: 14px; }
     .hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
     footer { margin-top: 18px; color: var(--muted); font-size: 14px; }
+    .poly-badge { display: inline-block; margin: 10px 0 0; padding: 4px 10px; border: 1px solid #cfdffb; border-radius: 999px; background: #eef4ff; color: var(--accent); font-size: 13px; font-weight: 650; }
+    .ad { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgba(23, 32, 42, .06); }
+    .ad > a:first-child { flex: none; line-height: 0; }
+    .ad img { border-radius: 10px; }
+    .ad-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ad-text strong { font-size: 15px; }
+    .ad-text span { color: var(--muted); font-size: 13.5px; }
+    .ad-cta { flex: none; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 14px; font-size: 14px; font-weight: 650; text-decoration: none; }
+    .ad-cta:hover { filter: brightness(1.1); }
+    @media (max-width: 560px) { .ad { flex-wrap: wrap; } .ad-cta { width: 100%; text-align: center; } }
   </style>
 </head>
 <body>
@@ -53,6 +63,7 @@
       <div>
         <h1>paradee-zh</h1>
         <p class="lede" data-i18n="lede"></p>
+        <p class="poly-badge" data-i18n="poly_badge"></p>
       </div>
       <div class="lang-picker">
         <label for="lang" data-i18n="label_lang"></label>
@@ -121,8 +132,17 @@
     <p class="hint" data-i18n="hint"></p>
   </section>
 
+  <aside class="ad" aria-label="VocabDict">
+    <a href="https://vocabplayer.com/download" target="_blank" rel="noopener"><img src="vocabdict-icon.png" width="44" height="44" alt="VocabDict"></a>
+    <div class="ad-text">
+      <strong data-i18n="ad_title"></strong>
+      <span data-i18n="ad_body"></span>
+    </div>
+    <a class="ad-cta" href="https://vocabplayer.com/download" target="_blank" rel="noopener" data-i18n="ad_cta"></a>
+  </aside>
+
   <footer>
-    <span data-i18n="footer_text"></span>
+    <span data-i18n="footer_text_pre"></span><a href="https://github.com/sahilmahendrakar/paradee">Paradee</a><span data-i18n="footer_text_post"></span>
     <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh">hexgrad/Kokoro-82M-v1.1-zh</a>
   </footer>
 </main>
@@ -158,6 +178,10 @@ const I18N = {
   "zh-CN": {
     doc_title: "paradee-zh · 纯浏览器 Demo",
     lede: "纯浏览器普通话 TTS：输入中文，浏览器内用 Pyodide 跑真正的 misaki 中文前端，再用 ONNX Runtime Web 推理模型，无需服务器。",
+    poly_badge: "多音字专门优化 · 人工校对表 + g2pM 10,254 句基准验证，减少误读",
+    ad_title: "VocabDict 词典",
+    ad_body: "查词、背单词、雅思词汇音频训练，桌面 / 移动 / 浏览器全平台离线使用；中文发音由 paradee-zh 驱动，多音字也读得准。",
+    ad_cta: "免费下载",
     label_lang: "界面语言",
     opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
     label_text: "中文文本",
@@ -185,11 +209,15 @@ const I18N = {
     label_phonemes: "音素（Phonemes）",
     fmt_pinyin: "拼音（声调符号）", fmt_pinyin_num: "拼音（数字）", fmt_bopomofo: "注音",
     hint: "中文前端是 Pyodide 里运行的真正 misaki ZHG2P(version=\"1.1\")，与 Python 包逐字一致（含多音字消歧）；依赖 wheel 已随 demo 托管，不走 PyPI。模型随 demo 一同托管，避免 GitHub Release 直链的 CORS 问题。单句超过 512 个 phoneme tokens 时请先分句。",
-    footer_text: "paradee-zh 是 Paradee 的非官方普通话衍生版。Teacher：",
+    footer_text_pre: "paradee-zh 是 ", footer_text_post: " 的非官方普通话衍生版。Teacher：",
   },
   "zh-TW": {
     doc_title: "paradee-zh · 純瀏覽器 Demo",
     lede: "純瀏覽器普通話 TTS：輸入中文，瀏覽器內用 Pyodide 跑真正的 misaki 中文前端，再用 ONNX Runtime Web 推理模型，無需伺服器。",
+    poly_badge: "多音字專門優化 · 人工校對表 + g2pM 10,254 句基準驗證，減少誤讀",
+    ad_title: "VocabDict 詞典",
+    ad_body: "查詞、背單詞、雅思詞彙音頻訓練，桌面 / 移動 / 瀏覽器全平台離線使用；中文發音由 paradee-zh 驅動，多音字也讀得準。",
+    ad_cta: "免費下載",
     label_lang: "介面語言",
     opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
     label_text: "中文文本",
@@ -217,11 +245,15 @@ const I18N = {
     label_phonemes: "音素（Phonemes）",
     fmt_pinyin: "拼音（聲調符號）", fmt_pinyin_num: "拼音（數字）", fmt_bopomofo: "注音",
     hint: "中文前端是 Pyodide 裡執行的真正 misaki ZHG2P(version=\"1.1\")，與 Python 包逐字一致（含多音字消歧）；依賴 wheel 已隨 demo 託管，不走 PyPI。模型隨 demo 一同託管，避免 GitHub Release 直連的 CORS 問題。單句超過 512 個 phoneme tokens 時請先分句。",
-    footer_text: "paradee-zh 是 Paradee 的非官方普通話衍生版。Teacher：",
+    footer_text_pre: "paradee-zh 是 ", footer_text_post: " 的非官方普通話衍生版。Teacher：",
   },
   en: {
     doc_title: "paradee-zh · Pure Browser Demo",
     lede: "Pure browser Mandarin TTS: type Chinese text, run the real misaki frontend via Pyodide, then infer with ONNX Runtime Web — no server.",
+    poly_badge: "Polyphone-tuned · curated override table validated on 10,254 benchmark sentences — fewer misreadings",
+    ad_title: "VocabDict",
+    ad_body: "Look up words, drill vocabulary, and train IELTS audio offline on desktop, mobile, and browser; Mandarin pronunciation powered by paradee-zh — polyphones read right too.",
+    ad_cta: "Free download",
     label_lang: "Interface language",
     opt_zhcn: "简体中文", opt_zhtw: "繁體中文", opt_en: "English",
     label_text: "Chinese text",
@@ -249,7 +281,7 @@ const I18N = {
     label_phonemes: "Phonemes",
     fmt_pinyin: "Pinyin (tone marks)", fmt_pinyin_num: "Pinyin (tone numbers)", fmt_bopomofo: "Zhuyin (Bopomofo)",
     hint: "The frontend is the real misaki ZHG2P(version=\"1.1\") running in Pyodide — byte-identical to the Python package, including polyphone disambiguation. Dependency wheels are bundled with the demo (no PyPI at runtime). Models are hosted beside the page to avoid GitHub release CORS issues. Split any sentence over 512 phoneme tokens first.",
-    footer_text: "paradee-zh is an unofficial Mandarin derivative of Paradee. Teacher: ",
+    footer_text_pre: "paradee-zh is an unofficial Mandarin derivative of ", footer_text_post: ". Teacher: ",
   },
 };
 const LANGS = ["zh-CN", "zh-TW", "en"];
@@ -379,7 +411,8 @@ function updateLoadButton() {
 // "Play" to replay the audio already generated for the current text.
 function updateSynthButton() {
   const ready = !!session && !loading;
-  const canReplay = ready && lastAudio && lastAudioText === textEl.value.trim();
+  const canReplay =
+    ready && lastAudio && lastAudioText === textEl.value.trim() && lastSpeed === speedEl.value;
   synthBtn.textContent = canReplay ? t("btn_play") : t("btn_synth");
   synthBtn.disabled = !ready;
 }
@@ -562,6 +595,9 @@ function encodeWav(samples) {
 let py = null, session = null, vocab = null;
 let ort = null, loadPyodideFn = null;
 let lastAudio = null, lastAudioText = null, lastAudioUrl = null;
+// Replay cache is per (text, speed): changing speed must re-synthesize,
+// not replay the previous render.
+let lastSpeed = "1";
 let loading = false, loadFailed = false;
 
 // Dynamic imports let the page render the progress UI before the CDN modules
@@ -677,6 +713,7 @@ async function synthesize() {
     if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
     lastAudioUrl = URL.createObjectURL(encodeWav(lastAudio));
     lastAudioText = text;
+    lastSpeed = speedEl.value;
     audioEl.src = lastAudioUrl;
     await audioEl.play().catch(() => {});
     downloadBtn.disabled = false;
@@ -697,7 +734,7 @@ precisionEl.addEventListener("change", () => {
 speedEl.addEventListener("input", () => { speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`; });
 loadBtn.addEventListener("click", loadModel);
 synthBtn.addEventListener("click", () => {
-  if (lastAudio && lastAudioText === textEl.value.trim()) {
+  if (lastAudio && lastAudioText === textEl.value.trim() && lastSpeed === speedEl.value) {
     // Replay: audio for this exact text already exists — no re-synthesis.
     if (audioEl.src !== lastAudioUrl) audioEl.src = lastAudioUrl;
     audioEl.currentTime = 0;

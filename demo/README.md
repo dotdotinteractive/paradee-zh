@@ -36,6 +36,14 @@ runs the real misaki Chinese frontend inside the browser:
   The default is detected from `navigator.language` (`zh-TW`/`zh-HK`/`zh-Hant`
   → Traditional, other `zh*` → Simplified, else English) and a manual choice is
   persisted in `localStorage`.
+- **Polyphone badge**: a chip under the lede states the polyphone
+  optimization (curated override table + g2pM benchmark) in all three
+  interface languages.
+- **VocabDict banner**: a small ad card above the footer (bottom of the
+  page) links to
+  [VocabDict](https://vocabplayer.com/download) — the dictionary whose
+  built-in Chinese pronunciation paradee-zh powers — in all three
+  languages, with a download link.
 - **Phoneme display**: the model consumes Bopomofo + tone digits; the page shows
   them as **Pinyin with tone marks** by default (e.g. `kōng qì zhá guō`), with
   **Pinyin (tone numbers)** and **Zhuyin (Bopomofo)** as alternatives. The
@@ -50,6 +58,8 @@ Files:
 - `index.html` — UI, i18n, Pyodide bootstrap, phoneme→Pinyin display, and ONNX
   Runtime Web inference.
 - `pyodide-packages/` — pure-Python wheels installed via micropip (~21 MB).
+- `vocabdict-icon.png` — VocabDict logo for the header ad banner (same icon
+  the README banner uses).
 - `data/config.json` — model vocabulary and voice configuration.
 - `models/` — ONNX model artifacts (same files as the `v1.0.0` release).
 

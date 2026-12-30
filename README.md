@@ -29,9 +29,8 @@ Paradee v1.3 权重出发，在 Kokoro v1.1-zh teacher 数据上微调得到。
 
 ## 浏览器 demo
 
-纯浏览器 demo 在 [`demo/`](demo/)，也已发布在
-<https://dotdotinteractive.github.io/paradee-zh/>。用任意静态服务器打开该目录
-即可：页面启动 Pyodide，安装 `paradee_zh` wheel（与桌面 worker 加载的是同一份
+纯浏览器 demo 已发布在 <https://dotdotinteractive.github.io/paradee-zh/>：
+页面启动 Pyodide，安装 `paradee_zh` wheel（与桌面 worker 加载的是同一份
 产物：misaki 前端加多音字 override 表），再用 ONNX Runtime Web 把输入的中文
 直接合成为音频，不需要后端。
 
@@ -222,10 +221,9 @@ every surface. Full mechanics in "How text is converted" below.
 
 ### Browser demo
 
-A pure browser demo is in [`demo/`](demo/) and is also published at
-<https://dotdotinteractive.github.io/paradee-zh/>. Serve that folder with any
-static file server and open it in a browser; it boots Pyodide, installs the
-`paradee_zh` wheel (the same artifact the desktop worker loads: misaki
+A pure browser demo is published at
+<https://dotdotinteractive.github.io/paradee-zh/>: it boots Pyodide, installs
+the `paradee_zh` wheel (the same artifact the desktop worker loads: misaki
 frontend plus the curated polyphone overrides), then uses ONNX Runtime Web to
 convert typed Chinese text to audio locally — no backend.
 

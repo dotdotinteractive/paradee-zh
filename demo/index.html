@@ -41,7 +41,13 @@
     .meta-head strong { color: var(--ink); }
     .meta-head select { width: auto; padding: 6px 10px; font-size: 13px; }
     .phonemes { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: var(--ink); }
-    audio { width: 100%; margin-top: 14px; }
+    audio { width: 100%; }
+    .player-wrap { position: relative; margin-top: 14px; }
+    /* Until the first synthesis the native controls can only hang (play()
+       on an empty src fires nothing), so a transparent gate turns any
+       click on the player into a generate request. */
+    .player-gate { position: absolute; inset: 0; cursor: pointer; border-radius: 8px; }
+    .player-gate[hidden] { display: none; }
     .hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
     footer { margin-top: 18px; color: var(--muted); font-size: 14px; }
     .poly-badge { display: inline-block; margin: 10px 0 0; padding: 4px 10px; border: 1px solid #cfdffb; border-radius: 999px; background: #eef4ff; color: var(--accent); font-size: 13px; font-weight: 650; }
@@ -104,7 +110,10 @@
       <button id="downloadBtn" type="button" disabled data-i18n="btn_download"></button>
     </div>
 
-    <audio id="audio" controls></audio>
+    <div class="player-wrap">
+      <audio id="audio" controls></audio>
+      <div id="playerGate" class="player-gate"></div>
+    </div>
     <div id="status" class="status" role="status"></div>
     <div id="loadProgress" class="load-progress" hidden>
       <div class="load-progress-meta">
@@ -316,6 +325,15 @@ const loadBtn = document.querySelector("#loadBtn");
 const synthBtn = document.querySelector("#synthBtn");
 const downloadBtn = document.querySelector("#downloadBtn");
 const audioEl = document.querySelector("#audio");
+const gateEl = document.querySelector("#playerGate");
+let synthesizing = false;
+
+function updatePlayerGate() {
+  gateEl.hidden = !!lastAudio;
+}
+gateEl.addEventListener("click", () => {
+  if (!synthesizing) synthesize();
+});
 const statusEl = document.querySelector("#status");
 const loadProgressEl = document.querySelector("#loadProgress");
 const loadProgressTrackEl = document.querySelector("#loadProgressTrack");
@@ -686,9 +704,10 @@ async function loadModel() {
 }
 
 async function synthesize() {
-  if (!session) return;
+  if (!session || synthesizing) return;
   const text = textEl.value.trim();
   if (!text) { setStatus("status_need_text", [], "error"); return; }
+  synthesizing = true;
   synthBtn.disabled = true; downloadBtn.disabled = true;
   try {
     const started = performance.now();
@@ -727,6 +746,8 @@ async function synthesize() {
   } catch (error) {
     setStatus("status_gen_fail", [error.message], "error");
   } finally {
+    synthesizing = false;
+    updatePlayerGate();
     updateSynthButton();
   }
 }
@@ -773,6 +794,7 @@ if (!["pinyin", "pinyin-number", "bopomofo"].includes(fmtEl.value)) fmtEl.value 
 speedValueEl.textContent = `${Number(speedEl.value).toFixed(2)}x`;
 lastStatus = { key: "status_autoloading", params: [], kind: "" };
 applyLang();
+updatePlayerGate();
 loadModel();
 </script>
 </body>
